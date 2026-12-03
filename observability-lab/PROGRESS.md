@@ -56,6 +56,8 @@
 - `ssh -J hl-root` jumps through the Proxmox host to reach VMs from anywhere
 - Rebuilt VM = new SSH host key on a maybe-reused IP → "REMOTE HOST IDENTIFICATION HAS
   CHANGED" → `ssh-keygen -R <ip>`
+- Referencing another resource's value = implicit dependency; Terraform orders the work
+  itself and shows "(known after apply)" for values that don't exist yet
 - `terraform validate` = syntax only, offline; `plan` needs the API (fails if Tailscale is off)
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
@@ -136,3 +138,10 @@
   user gavin + ed25519 key, vendor_data_file_id), agent on. destroy → apply (3 added), DHCP IPs
   in state via the agent. SSH via `ssh -J hl-root gavin@<ip>` into all 3: agent active, disk
   grown (9.7G / 20G), passwordless sudo ok. Snippet documented in docs/06 step 3.
+- 2026-12-03: Step 2.4 quiz (shuffled): Q21 gitignore the generated inventory, Q22 terraform
+  apply refreshes IPs after a move, Q23 pick the IP by interface name (eth0) all right.
+- 2026-12-03: Step 2.4 done: hashicorp/local ~> 2.9, `group` field in the vms map,
+  `local.vm_ips` (IP on eth0) + `vm_ips` output, inventory.tftpl → local_file writes
+  ansible/inventory.ini ([apps], [monitoring], ansible_user=gavin, ProxyJump hl-root),
+  gitignored. Plan was 1 to add. Asked how outputs work before VMs exist → (known after
+  apply) + implicit dependencies.
