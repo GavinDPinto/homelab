@@ -35,8 +35,8 @@ stack reached over Tailscale. It emails me when something breaks. Fully rebuilda
 `terraform apply && ansible-playbook site.yml`.
 
 ### Environment (ask me for any <placeholder> when it becomes relevant)
-- Proxmox VE 9.3.1, node `<pve-node>`, API https://m710q:8006 (over Tailscale)
-- Storage `<local-lvm>`, bridge `vmbr0`
+- Proxmox VE 9.3.1, node `m710q`, API https://m710q:8006 (over Tailscale)
+- Storage `local` (dir: images, ISOs, snippets) and `local-lvm` (lvmthin: VM disks), bridge `vmbr0`
 - **Networking is DHCP, not static IPs:** the server moves between student housing and home,
   so VMs get their IP by DHCP and are reached by Tailscale/MagicDNS name
 - Tailscale tailnet exists, MagicDNS on

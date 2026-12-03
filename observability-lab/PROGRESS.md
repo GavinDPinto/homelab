@@ -42,6 +42,8 @@
   the template minimal, make ongoing changes with Ansible (or rebuild)
 
 ## Quiz answers to re-test
+- 2026-12-03: template `qm` commands were "show me the answer" → later ask what each line
+  does (import-from, ide2 cloudinit, boot order, serial console, agent, qm template)
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
   AND changes nothing.
@@ -67,3 +69,6 @@
 - 2026-12-03: Review found the role (copied from bpg docs' example) way too permissive
   (Permissions.Modify = self-promote to admin). Trimmed to 18 privileges via hint 3 (filled
   all 3 blanks right); verified with pveum role list + curl. Docs: docs/05.
+- 2026-12-03: Phase 1 step 2 done: Debian 13 genericcloud image (checksum OK) → template VM
+  9000 `debian13-template` on local-lvm (3G disk, agent on, cloud-init drive, serial console).
+  Verified with `qm config 9000` (template: 1). Docs 06 still to write.
