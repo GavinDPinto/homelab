@@ -25,9 +25,27 @@ resource "proxmox_virtual_environment_vm" "vm" {
     size         = each.value.disk # GB
   }
 
-  # Guest agent isn't installed yet (step 2.3)
+  # cloud-init settings, applied on each VM's first boot
+  initialization {
+    datastore_id = "local-lvm" # where Proxmox puts the cloud-init drive
+
+    ip_config {
+      ipv4 {
+        address = "dhcp"
+      }
+    }
+
+    user_account {
+      username = "gavin"
+      keys     = [trimspace(file("~/.ssh/id_ed25519.pub"))]
+    }
+
+    # Extra cloud-init config on the host: installs + starts qemu-guest-agent
+    vendor_data_file_id = "local:snippets/qemu-guest-agent.yaml"
+  }
+
   agent {
-    enabled = false
+    enabled = true # Terraform waits for the agent to report an IP
   }
 
   stop_on_destroy = true
