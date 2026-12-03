@@ -58,6 +58,10 @@
 - 2026-12-03: step 2.1 files (versions.tf, providers.tf, main.tf) were "show me the answer"
   → later ask: what `~> 1.17` vs `~> 0.125.0` allow, what a data source is, how
   `data.<type>.<name>.<attr>` references work
+- 2026-12-03: step 2.2 app01 resource was "show me the answer" → later ask: what the clone
+  block does, why agent is off for now, what stop_on_destroy is for
+- 2026-12-03: step 2.2b variables.tf + for_each vms.tf were "show me the answer" → later ask:
+  each.key vs each.value, map(object) type, why the disk block must say scsi0
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
   AND changes nothing.
@@ -94,3 +98,12 @@
   `op read` reference. versions.tf (bpg ~> 0.125.0), providers.tf (insecure only), main.tf
   reads `data.proxmox_version` → `terraform plan` shows pve_version = "9.3.1". Fixed a
   deprecation warning (old long name → `proxmox_version`). Open question (Tailscale off) ✅.
+- 2026-12-03: Step 2.2 first VM: `proxmox_virtual_environment_vm.app01` (stable resource; the
+  short `proxmox_vm` is experimental) full clone of 9000 → VM 100, running, console shows
+  cloud-init set hostname app01 + fresh SSH host keys, `app01 login:`. First real
+  terraform.tfstate (gitignored ✅). Q15 (full clone) + Q16 (drift) right, open question
+  (destroy leaves template alone, via state) ✅.
+- 2026-12-03: Step 2.2b: `vms` map variable + for_each → mon01 (2c/4096/20G), app01 + app02
+  (1c/1024/10G); plan was 3 add / 1 destroy (address changed .app01 → .vm["app01"]) as
+  predicted. State: one scsi0 disk each (resized, not added). VM IDs auto-assigned 101-103.
+  Q17 (address change) + Q18 (for_each over count) right.
