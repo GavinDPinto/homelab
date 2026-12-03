@@ -14,6 +14,9 @@
 - 2026-12-02: Control machine is WSL on the Windows laptop
 - 2026-12-02: Email and env values go in gitignored files (repo is public)
 - 2026-12-02: 3 VMs (~6 GB RAM total) fit on the 16 GB host
+- 2026-12-03: Template OS is Debian 13 (same base as the Proxmox 9 host)
+- 2026-12-03: qemu-guest-agent gets installed by cloud-init on first boot (set by Terraform),
+  not baked in by hand
 
 ## Concepts learned
 - Declarative (describe the end result) vs procedural (list the steps)
@@ -26,6 +29,17 @@
   doesn't create/change anything or write code
 - Idempotent = 2nd run succeeds AND changes nothing; pattern is "check first, act only if needed"
 - Ansible summary: `ok` = already correct, `changed` = had to act; 2nd run should be `changed=0`
+- Proxmox API login = user (who, holds the role) + API token (the revocable key); token ID is
+  `user@realm!tokenname`. Least privilege: dedicated `terraform@pve` user with a custom role
+- Privilege Separation off = token gets the user's permissions (fine when the user exists only
+  for that token); a read-only token for pve-exporter (Phase 4) gets its own user
+- Bash: `!` inside double quotes triggers history expansion → put it in single quotes
+- Docs' example permission lists are "works for everything", not least privilege: trim to what
+  the project needs, add more only when an error names a missing privilege
+- Cloud image + cloud-init + template → Terraform clones it, cloud-init personalizes each copy
+  on first boot; qemu-guest-agent reports the DHCP IP to Proxmox (how Terraform learns it)
+- Clones are copies made once: changing the template later doesn't touch existing VMs → keep
+  the template minimal, make ongoing changes with Ansible (or rebuild)
 
 ## Quiz answers to re-test
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
@@ -33,7 +47,11 @@
   AND changes nothing.
 
 ## Open questions
-- Where to keep a private backup of terraform.tfstate (decide before Phase 2 apply)
+- Where to keep a private backup of terraform.tfstate (decide before Phase 2 apply);
+  idea: a document in the 1Password homelab vault
+- Phase 2: feed the Proxmox token to Terraform with 1Password CLI (`op run` / `op read`)
+  instead of a plain-text .tfvars? Check how `op` works from WSL
+- Later: 1Password SSH agent for Ansible's SSH keys (currently a shared ed25519 key file)
 
 ## Session log
 - 2026-12-02: Read the project plan, settled the 4 conflicts above. Phase 0 not started.
@@ -43,3 +61,9 @@
   problem; recovery options were new).
 - 2026-12-03: Phase 0 part 3 (idempotency): 1/2 multiple choice (missed Q5 useradd), open
   question ✅. Phase 0 done. Next: Phase 1.
+- 2026-12-03: Phase 1 step 1 done: role + `terraform@pve` user (role on `/`) + token
+  `terraform@pve!tf` (privilege separation off, no expiry), secret in 1Password. Verified with
+  curl to /api2/json/version → Proxmox VE 9.3.1. Q7 + Q8 right, open question ✅.
+- 2026-12-03: Review found the role (copied from bpg docs' example) way too permissive
+  (Permissions.Modify = self-promote to admin). Trimmed to 18 privileges via hint 3 (filled
+  all 3 blanks right); verified with pveum role list + curl. Docs: docs/05.
