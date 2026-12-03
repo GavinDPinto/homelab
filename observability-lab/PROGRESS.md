@@ -3,7 +3,7 @@
 ## Phases
 - [x] Phase 0: Foundations (concepts + quiz), done 2026-12-03
 - [x] Phase 1: Prereqs (API token, cloud-init template, repo + .gitignore), done 2026-12-03
-- [ ] Phase 2: Terraform (3 VMs)
+- [x] Phase 2: Terraform (3 VMs), done 2026-12-03
 - [ ] Phase 3: Ansible base + Tailscale
 - [ ] Phase 4: Observability
 - [ ] Phase 5: Email alerting
@@ -145,3 +145,6 @@
   ansible/inventory.ini ([apps], [monitoring], ansible_user=gavin, ProxyJump hl-root),
   gitignored. Plan was 1 to add. Asked how outputs work before VMs exist → (known after
   apply) + implicit dependencies.
+- 2026-12-03: Phase 2 final check passed: cleared old host keys → destroy (4) → apply from
+  nothing (4 added; DHCP gave all-new IPs, inventory followed) → SSH loop over the generated
+  inventory printed app01, app02, mon01. Phase 2 done. Next: Phase 3 (Ansible base + Tailscale).
