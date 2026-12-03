@@ -17,8 +17,22 @@ Terraform needs its own login to Proxmox for the [observability lab](../observab
 A role is a named list of permissions. Ran on the host as root:
 
 ```bash
-pveum role add Terraform -privs "Realm.AllocateUser, VM.PowerMgmt, VM.GuestAgent.Unrestricted, Sys.Console, Sys.Audit, Sys.AccessNetwork, VM.Config.Cloudinit, VM.Replicate, Pool.Allocate, SDN.Audit, Realm.Allocate, SDN.Use, Mapping.Modify, VM.Config.Memory, VM.GuestAgent.FileSystemMgmt, VM.Allocate, SDN.Allocate, VM.Console, VM.Clone, VM.Backup, Datastore.AllocateTemplate, VM.Snapshot, VM.Config.Network, Sys.Incoming, Sys.Modify, VM.Snapshot.Rollback, VM.Config.Disk, Datastore.Allocate, VM.Config.CPU, VM.Config.CDROM, Group.Allocate, Datastore.Audit, VM.Migrate, VM.GuestAgent.FileWrite, Mapping.Use, Datastore.AllocateSpace, Sys.Syslog, VM.Config.Options, Pool.Audit, User.Modify, VM.Config.HWType, VM.Audit, Sys.PowerMgmt, VM.GuestAgent.Audit, Mapping.Audit, VM.GuestAgent.FileRead, Permissions.Modify"
+pveum role add Terraform -privs "Datastore.AllocateSpace, Datastore.Audit, Datastore.AllocateTemplate, Sys.Audit, SDN.Use, VM.Allocate, VM.Audit, VM.Clone, VM.PowerMgmt, VM.Config.CDROM, VM.Config.Cloudinit, VM.Config.CPU, VM.Config.Disk, VM.Config.HWType, VM.Config.Memory, VM.Config.Network, VM.Config.Options, VM.GuestAgent.Audit"
 ```
+
+Only what Terraform needs for this project (least privilege):
+
+| Privileges | Why |
+|---|---|
+| `Datastore.AllocateSpace`, `Datastore.Audit` | create VM disks, see storage |
+| `Datastore.AllocateTemplate` | download the Debian cloud image (images/ISOs count as "templates") |
+| `SDN.Use` | connect VMs to `vmbr0` (`SDN.Audit` would only let it look) |
+| `Sys.Audit` | read basic node info |
+| `VM.Allocate`, `VM.Clone`, `VM.Audit`, `VM.PowerMgmt` | create, clone, see, start/stop VMs |
+| `VM.Config.*` | set each VM's hardware and cloud-init |
+| `VM.GuestAgent.Audit` | read each VM's IP from the guest agent, read-only (`Unrestricted` could run commands as root inside VMs) |
+
+If Terraform later fails with `Permission check failed (..., <Privilege>)`, add just that one with `pveum role modify Terraform -privs "<Privilege>" -append`.
 
 ## 2. User (web UI)
 
@@ -73,13 +87,28 @@ pveum user token add terraform@pve tf --privsep 0       # prints the secret once
 ## Check
 
 ```bash
-pveum role list | grep Terraform
+pveum role list --output-format yaml | grep -B1 'roleid: Terraform'   # privs line comes before roleid
 pveum acl list
 pveum user token list terraform@pve
+```
+
+From WSL, to prove the token actually logs in:
+
+```bash
+read -rs TOKEN_SECRET    # paste the secret from 1Password; not shown, not saved in history
+curl -k -H 'Authorization: PVEAPIToken=terraform@pve!tf='"$TOKEN_SECRET" https://m710q:8006/api2/json/version
+unset TOKEN_SECRET       # remove it from the shell when done
+```
+
+`-k` skips the certificate check (Proxmox uses a self-signed certificate). Got:
+
+```json
+{"data":{"release":"9.3","version":"9.3.1","repoid":"4cbab754a7da645d"}}
 ```
 
 ## Problems hit and how I fixed them
 
 | Problem | Fix |
 |---|---|
-| | |
+| First created the role with the example list from the bpg provider docs, which the docs call "likely too permissive". It included `Permissions.Modify` (the token could give itself admin), user/realm management, and `Sys.PowerMgmt` (reboot the host). | Trimmed it to the 18 privileges above with `pveum role modify Terraform -privs "..."` (without `-append` it replaces the whole list). Checked with the role list command under Check; the token still works. |
+| Testing the token with `curl -k -H "Authorization: PVEAPIToken=terraform@pve!tf=$TOKEN_SECRET" ...` failed with `-bash: !tf=: event not found`. In bash, `!` means "re-run something from history" (history expansion), even inside double quotes. | Put the part with `!` in single quotes and keep only the variable in double quotes: `curl -k -H 'Authorization: PVEAPIToken=terraform@pve!tf='"$TOKEN_SECRET" https://m710q:8006/api2/json/version`. Works, returns the Proxmox version as JSON. |
