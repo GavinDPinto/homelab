@@ -2,7 +2,7 @@
 
 ## Phases
 - [x] Phase 0: Foundations (concepts + quiz), done 2026-12-03
-- [ ] Phase 1: Prereqs (API token, cloud-init template, repo + .gitignore)
+- [x] Phase 1: Prereqs (API token, cloud-init template, repo + .gitignore), done 2026-12-03
 - [ ] Phase 2: Terraform (3 VMs)
 - [ ] Phase 3: Ansible base + Tailscale
 - [ ] Phase 4: Observability
@@ -34,6 +34,11 @@
 - Privilege Separation off = token gets the user's permissions (fine when the user exists only
   for that token); a read-only token for pve-exporter (Phase 4) gets its own user
 - Bash: `!` inside double quotes triggers history expansion → put it in single quotes
+- `.gitignore`: last matching rule wins (`!` lines must come after the rule they undo); a
+  pattern without `*` matches only that exact name; git doesn't track empty folders (.gitkeep)
+- `.gitignore` must be right before the first commit of a secret; ignoring later doesn't erase history
+- Commit `.terraform.lock.hcl` (pins provider versions) and encrypted `vault.yml`; ignore
+  `*.tfstate`, `.terraform/`, `*.tfvars`, `.vault_pass`. Back up the vault password in 1Password
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
 - Cloud image + cloud-init + template → Terraform clones it, cloud-init personalizes each copy
@@ -72,3 +77,9 @@
 - 2026-12-03: Phase 1 step 2 done: Debian 13 genericcloud image (checksum OK) → template VM
   9000 `debian13-template` on local-lvm (3G disk, agent on, cloud-init drive, serial console).
   Verified with `qm config 9000` (template: 1). Docs 06 still to write.
+- 2026-12-03: docs/06 written + committed. Phase 1 step 3 quiz: Q12 (commit lock file) + Q13
+  (ignore only .vault_pass) right, open question (vault password backup) ✅.
+- 2026-12-03: Phase 1 step 3 done: `terraform/` + `ansible/` folders (.gitkeep); root
+  .gitignore now also blocks `*.tfvars`, `*.tfvars.*` (except `*.tfvars.example`), `crash.log`,
+  `.vault_pass`. Review caught 2 no-op lines + missing tfvars.json, fixed. Verified with
+  `git check-ignore -v`. Phase 1 done. Next: Phase 2 (Terraform).
