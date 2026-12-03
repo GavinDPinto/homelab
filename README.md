@@ -38,7 +38,7 @@ Full details: [docs/01-hardware.md](docs/01-hardware.md)
 | [Networking](docs/03-networking.md) | Switching the host to DHCP so it works on any network |
 | [Tailscale](docs/04-tailscale.md) | Remote access from anywhere |
 | [Terraform API token](docs/05-terraform-api-token.md) | Proxmox role, user and API token for Terraform |
-| [Cloud-init template](docs/06-cloud-init-template.md) | Debian 13 template (VM 9000) that Terraform clones |
+| [Cloud-init template](docs/06-cloud-init-template.md) | Debian 13 template (VM 9000) that Terraform clones, plus the guest-agent cloud-init snippet |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout

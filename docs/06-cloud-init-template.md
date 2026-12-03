@@ -12,7 +12,7 @@ Terraform makes the [observability lab](../observability-lab/) VMs by cloning on
 - **Latest image** (`trixie/latest/`), since it may update from now on; a rebuild just gets the newest one. Trade-off: a rebuild might get a different image than the one I tested. To keep rebuilds identical, use a dated build folder instead of `latest/`.
 - The template itself never updates (it's what was downloaded on the day). Clones still get patched: Proxmox's cloud-init option `ciupgrade` is on by default, so each clone runs a package upgrade on first boot.
 - **VM ID 9000**: high number to keep templates apart from real VMs.
-- **qemu-guest-agent is not in the image.** Terraform will have cloud-init install it on each clone's first boot (Phase 2), so nothing is installed by hand here.
+- **qemu-guest-agent is not in the image.** cloud-init installs it on each clone's first boot from a snippet (step 3), so nothing is installed into the template by hand.
 
 ## 1. Download the image (host, as root)
 
@@ -57,6 +57,39 @@ What each line does:
 
 Storage: the `.qcow2` is a file, so it sits on `local` (dir). The VM's disk goes on `local-lvm` (lvmthin, for VM disks; thin = only uses the space actually written).
 
+## 3. Guest-agent snippet (host, as root)
+
+The cloud image has no qemu-guest-agent (the helper that tells Proxmox a VM's IP, which is how Terraform learns the DHCP addresses). Each VM installs it on first boot from this small cloud-init **vendor-data** file. Vendor data is merged on top of the user data Proxmox generates (user, SSH key, DHCP), so those stay.
+
+Why the file is put on the host by hand instead of Terraform uploading it: it was simpler than setting up a new Linux user with sudo for Terraform to do it via SSH, and that Linux user setup would be manual setup anyway, so avoiding manual steps as a whole wouldn't be achieved either way. Terraform could also upload the file over SSH logging in as root, but that's not very secure, since root access should be avoided when possible. This way Terraform never needs SSH to the host, only the API token.
+
+Turn on the "snippets" content type for `local`. `--content` **replaces** the whole list, so keep the existing types:
+
+```bash
+pvesm set local --content iso,vztmpl,backup,import,snippets
+mkdir -p /var/lib/vz/snippets
+```
+
+Create the snippet (everything between `<<'EOF'` and `EOF` goes into the file):
+
+```bash
+cat > /var/lib/vz/snippets/qemu-guest-agent.yaml <<'EOF'
+#cloud-config
+packages:
+  - qemu-guest-agent
+runcmd:
+  - systemctl start qemu-guest-agent
+EOF
+```
+
+| Line | What it does |
+|---|---|
+| `#cloud-config` | Marks the file as cloud-init config (ignored without this exact first line) |
+| `packages:` | Installs these with apt on first boot |
+| `runcmd:` → `systemctl start` | Starts the agent on this first boot; on later boots Debian starts it automatically when the VM's agent option is on |
+
+Terraform refers to it as `local:snippets/qemu-guest-agent.yaml` (`vendor_data_file_id` in `observability-lab/terraform/vms.tf`).
+
 ## Check
 
 ```bash
@@ -77,6 +110,15 @@ vga: serial0
 ```
 
 The disk is called `base-...` instead of `vm-...` once it's a template (read-only master disk).
+
+Snippet:
+
+```bash
+grep -A4 '^dir: local' /etc/pve/storage.cfg     # content line includes snippets
+cat /var/lib/vz/snippets/qemu-guest-agent.yaml  # the 5 lines above
+```
+
+After Terraform creates a VM, inside it: `systemctl is-active qemu-guest-agent` → `active`.
 
 ## Problems hit and how I fixed them
 
