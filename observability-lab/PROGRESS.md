@@ -20,6 +20,14 @@
   reference, so `source .env` pulls the token into the shell; no secret on disk
 - 2026-12-03: qemu-guest-agent gets installed by cloud-init on first boot (set by Terraform),
   not baked in by hand
+- 2026-12-03: cloud-init user on every VM is `gavin` (same user Ansible manages in Phase 3)
+- 2026-12-03: The agent's vendor-data snippet goes on the host once by hand (option A,
+  documented like the template); Terraform only references it, so no SSH from Terraform to
+  the host
+
+## How we work
+- From 2026-12-03 (step 2.3): Claude gives the full code with explanations instead of hints
+  (lab CLAUDE.md rule 1 updated). Quizzes, verification and re-tests continue.
 
 ## Concepts learned
 - Declarative (describe the end result) vs procedural (list the steps)
@@ -44,6 +52,10 @@
   `*.tfstate`, `.terraform/`, `*.tfvars`, `.vault_pass`. Back up the vault password in 1Password
 - Terraform loads every .tf file in a folder as one config; data source = read-only lookup
 - bpg provider is renaming `proxmox_virtual_environment_*` → `proxmox_*`; check docs for new names
+- cloud-init user data (Proxmox-generated: user, keys, network) vs vendor data (merged on top)
+- `ssh -J hl-root` jumps through the Proxmox host to reach VMs from anywhere
+- Rebuilt VM = new SSH host key on a maybe-reused IP → "REMOTE HOST IDENTIFICATION HAS
+  CHANGED" → `ssh-keygen -R <ip>`
 - `terraform validate` = syntax only, offline; `plan` needs the API (fails if Tailscale is off)
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
@@ -62,6 +74,18 @@
   block does, why agent is off for now, what stop_on_destroy is for
 - 2026-12-03: step 2.2b variables.tf + for_each vms.tf were "show me the answer" → later ask:
   each.key vs each.value, map(object) type, why the disk block must say scsi0
+- 2026-12-03 Q19 (first shuffled quiz): picked "put the package in user_account" ❌. user_account
+  only has username/keys/password; extra packages go in a vendor-data snippet (merged on top;
+  custom user-data would REPLACE Proxmox's generated user + key).
+- 2026-12-03 Q20: picked "C: dedicated terraform user" as the bad idea ❌. The bad one is SSH
+  as root: gives Terraform full root on the host and undoes the least-privilege token. C is the
+  least-privilege way to upload (more setup ≠ bad).
+- 2026-12-03: `pvesm set local --content` + snippet file were "show me the answer" → later
+  ask: why the full content list is needed, what #cloud-config / packages / runcmd do
+- 2026-12-03 open question (how a DHCP IP reaches Terraform) 🟡: thought the agent sends the
+  IP over the network to Terraform. Actually: cloud-init installs/starts agent → Proxmox asks
+  agent over a private virtual channel → Terraform asks Proxmox API (VM.GuestAgent.Audit).
+  Terraform pulls; agent never pushes.
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
   AND changes nothing.
@@ -107,3 +131,8 @@
   (1c/1024/10G); plan was 3 add / 1 destroy (address changed .app01 → .vm["app01"]) as
   predicted. State: one scsi0 disk each (resized, not added). VM IDs auto-assigned 101-103.
   Q17 (address change) + Q18 (for_each over count) right.
+- 2026-12-03: Step 2.3 done: snippets enabled on `local`, vendor-data snippet
+  `local:snippets/qemu-guest-agent.yaml` (by hand, option A); `initialization` block (DHCP,
+  user gavin + ed25519 key, vendor_data_file_id), agent on. destroy → apply (3 added), DHCP IPs
+  in state via the agent. SSH via `ssh -J hl-root gavin@<ip>` into all 3: agent active, disk
+  grown (9.7G / 20G), passwordless sudo ok. Snippet documented in docs/06 step 3.
