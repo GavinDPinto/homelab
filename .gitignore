@@ -35,6 +35,11 @@ credentials*
 *.tfstate.*
 .terraform/
 *.retry
+*.tfvars
+*.tfvars.*
+!*.tfvars.example
+crash.log
+.vault_pass
 
 # ---------------------------------------------------------------
 # OS / editor junk
