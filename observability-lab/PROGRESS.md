@@ -15,6 +15,9 @@
 - 2026-12-02: Email and env values go in gitignored files (repo is public)
 - 2026-12-02: 3 VMs (~6 GB RAM total) fit on the 16 GB host
 - 2026-12-03: Template OS is Debian 13 (same base as the Proxmox 9 host)
+- 2026-12-03: Terraform (not OpenTofu), the name employers use; provider bpg/proxmox pinned with `~>`
+- 2026-12-03: 1Password CLI (`op`) works in WSL. Gitignored `.env` holds only an `op read`
+  reference, so `source .env` pulls the token into the shell; no secret on disk
 - 2026-12-03: qemu-guest-agent gets installed by cloud-init on first boot (set by Terraform),
   not baked in by hand
 
@@ -39,6 +42,9 @@
 - `.gitignore` must be right before the first commit of a secret; ignoring later doesn't erase history
 - Commit `.terraform.lock.hcl` (pins provider versions) and encrypted `vault.yml`; ignore
   `*.tfstate`, `.terraform/`, `*.tfvars`, `.vault_pass`. Back up the vault password in 1Password
+- Terraform loads every .tf file in a folder as one config; data source = read-only lookup
+- bpg provider is renaming `proxmox_virtual_environment_*` → `proxmox_*`; check docs for new names
+- `terraform validate` = syntax only, offline; `plan` needs the API (fails if Tailscale is off)
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
 - Cloud image + cloud-init + template → Terraform clones it, cloud-init personalizes each copy
@@ -49,6 +55,9 @@
 ## Quiz answers to re-test
 - 2026-12-03: template `qm` commands were "show me the answer" → later ask what each line
   does (import-from, ide2 cloudinit, boot order, serial console, agent, qm template)
+- 2026-12-03: step 2.1 files (versions.tf, providers.tf, main.tf) were "show me the answer"
+  → later ask: what `~> 1.17` vs `~> 0.125.0` allow, what a data source is, how
+  `data.<type>.<name>.<attr>` references work
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
   AND changes nothing.
@@ -56,8 +65,6 @@
 ## Open questions
 - Where to keep a private backup of terraform.tfstate (decide before Phase 2 apply);
   idea: a document in the 1Password homelab vault
-- Phase 2: feed the Proxmox token to Terraform with 1Password CLI (`op run` / `op read`)
-  instead of a plain-text .tfvars? Check how `op` works from WSL
 - Later: 1Password SSH agent for Ansible's SSH keys (currently a shared ed25519 key file)
 
 ## Session log
@@ -83,3 +90,7 @@
   .gitignore now also blocks `*.tfvars`, `*.tfvars.*` (except `*.tfvars.example`), `crash.log`,
   `.vault_pass`. Review caught 2 no-op lines + missing tfvars.json, fixed. Verified with
   `git check-ignore -v`. Phase 1 done. Next: Phase 2 (Terraform).
+- 2026-12-03: Phase 2 step 2.1 done: Terraform 1.17.3 + 1Password CLI in WSL, `.env` with
+  `op read` reference. versions.tf (bpg ~> 0.125.0), providers.tf (insecure only), main.tf
+  reads `data.proxmox_version` → `terraform plan` shows pve_version = "9.3.1". Fixed a
+  deprecation warning (old long name → `proxmox_version`). Open question (Tailscale off) ✅.
