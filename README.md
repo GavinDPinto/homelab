@@ -37,6 +37,7 @@ Full details: [docs/01-hardware.md](docs/01-hardware.md)
 | [Proxmox install](docs/02-proxmox-install.md) | Flashing the USB, BIOS, installer choices, updates |
 | [Networking](docs/03-networking.md) | Switching the host to DHCP so it works on any network |
 | [Tailscale](docs/04-tailscale.md) | Remote access from anywhere |
+| [Terraform API token](docs/05-terraform-api-token.md) | Proxmox role, user and API token for Terraform |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout
@@ -49,6 +50,7 @@ homelab/
 │   ├── 02-proxmox-install.md
 │   ├── 03-networking.md
 │   ├── 04-tailscale.md
+│   ├── 05-terraform-api-token.md
 │   └── decisions/
 │       ├── 0000-template.md
 │       ├── 0001-used-mini-pc.md
