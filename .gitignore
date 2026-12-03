@@ -40,6 +40,7 @@ credentials*
 !*.tfvars.example
 crash.log
 .vault_pass
+observability-lab/ansible/inventory.ini
 
 # ---------------------------------------------------------------
 # OS / editor junk

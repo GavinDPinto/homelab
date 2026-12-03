@@ -4,10 +4,11 @@ variable "vms" {
     cores = number
     memory = number # MB
     disk = number # GB
+    group = string # Ansible inventory group
   }))
   default = {
-    mon01 = { cores = 2, memory = 4096, disk = 20 }
-    app01 = { cores = 1, memory = 1024, disk = 10 }
-    app02 = { cores = 1, memory = 1024, disk = 10 }
+    mon01 = { cores = 2, memory = 4096, disk = 20, group = "monitoring" }
+    app01 = { cores = 1, memory = 1024, disk = 10, group = "apps" }
+    app02 = { cores = 1, memory = 1024, disk = 10, group = "apps" }
   }
 }
