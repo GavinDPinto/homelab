@@ -1,0 +1,9 @@
+base_admin_user: gavin
+base_admin_ssh_key: "{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub' | expanduser) }}"
+base_timezone: America/Toronto
+base_packages:
+  - ca-certificates
+  - curl
+  - htop
+  - vim
+  - unattended-upgrades
