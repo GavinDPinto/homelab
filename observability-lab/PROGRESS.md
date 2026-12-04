@@ -65,6 +65,10 @@
   like Ansible use Linux `/usr/bin/ssh` (WSL key file + WSL known_hosts). `command ssh` skips
   the alias. No terminal (Ansible) = SSH can't ask "trust this host?" → "Host key verification
   failed" / "Connection closed by UNKNOWN port 65535"
+- Ansible keeps no state: each module checks the live VM every run (the VM is the state).
+  So deleting a task doesn't undo it; use `state: absent`. Terraform: delete code → destroy.
+- `shell`/`command` modules always report CHANGED (Ansible can't tell what a command did);
+  in playbooks, read-only commands get `changed_when: false`
 - `terraform validate` = syntax only, offline; `plan` needs the API (fails if Tailscale is off)
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
@@ -163,3 +167,11 @@
   trusted m710q (interactive `ssh` is aliased to Windows ssh.exe). Fixed with
   `command ssh hl-root exit` (no passphrase prompt). `ansible all -m ping` → 3× pong
   (Python 3.13 on Debian 13).
+- 2026-12-03: Step 3.2 quiz (shuffled): Q27 (00- prefix, first value wins in sshd drop-ins),
+  Q28 (validate = bad config never goes live), Q29 (notify a handler) all right. Open
+  question (locked out of app01, no password) ✅ rebuild it; refined: `-replace` just app01.
+- 2026-12-03: base role (site.yml + roles/base defaults/tasks/handlers): canary on app01 with
+  --check --diff then real, then all (app02/mon01 changed=5 + handler), 2nd run changed=0 on
+  all 3 ✅. `sshd -T` on all 3: permitrootlogin/passwordauthentication/
+  kbdinteractiveauthentication no (00- file wins). Root and password SSH → "Permission denied
+  (publickey)" ✅. Step 3.2 done.
