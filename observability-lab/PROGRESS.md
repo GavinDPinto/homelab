@@ -18,6 +18,9 @@
 - 2026-12-03: Terraform (not OpenTofu), the name employers use; provider bpg/proxmox pinned with `~>`
 - 2026-12-03: 1Password CLI (`op`) works in WSL. Gitignored `.env` holds only an `op read`
   reference, so `source .env` pulls the token into the shell; no secret on disk
+- 2026-12-03: terraform.tfstate backed up as 1Password Document `homelab-terraform-state`
+  (Personal vault) after any apply that changes things: `op document edit`; restore with
+  `op document get ... --out-file terraform.tfstate`
 - 2026-12-03: qemu-guest-agent gets installed by cloud-init on first boot (set by Terraform),
   not baked in by hand
 - 2026-12-03: cloud-init user on every VM is `gavin` (same user Ansible manages in Phase 3)
@@ -58,6 +61,10 @@
   CHANGED" → `ssh-keygen -R <ip>`
 - Referencing another resource's value = implicit dependency; Terraform orders the work
   itself and shows "(known after apply)" for values that don't exist yet
+- WSL `ssh` is aliased to Windows `ssh.exe` (1Password agent, Windows known_hosts); programs
+  like Ansible use Linux `/usr/bin/ssh` (WSL key file + WSL known_hosts). `command ssh` skips
+  the alias. No terminal (Ansible) = SSH can't ask "trust this host?" → "Host key verification
+  failed" / "Connection closed by UNKNOWN port 65535"
 - `terraform validate` = syntax only, offline; `plan` needs the API (fails if Tailscale is off)
 - Docs' example permission lists are "works for everything", not least privilege: trim to what
   the project needs, add more only when an error names a missing privilege
@@ -90,11 +97,9 @@
   Terraform pulls; agent never pushes.
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
-  AND changes nothing.
+  AND changes nothing. → Re-tested 2026-12-03 (Q25, shuffled): ✅
 
 ## Open questions
-- Where to keep a private backup of terraform.tfstate (decide before Phase 2 apply);
-  idea: a document in the 1Password homelab vault
 - Later: 1Password SSH agent for Ansible's SSH keys (currently a shared ed25519 key file)
 
 ## Session log
@@ -148,3 +153,13 @@
 - 2026-12-03: Phase 2 final check passed: cleared old host keys → destroy (4) → apply from
   nothing (4 added; DHCP gave all-new IPs, inventory followed) → SSH loop over the generated
   inventory printed app01, app02, mon01. Phase 2 done. Next: Phase 3 (Ansible base + Tailscale).
+- 2026-12-03: Phase 3 start: state backed up to 1Password (`op document create` worked).
+  Ansible core 2.21.7 via `pipx install --include-deps ansible` (Ubuntu's apt has old 2.16).
+  Quiz: Q24 (agentless = SSH + Python), Q25 re-test of Q5 shuffled (user module ✅, now
+  fixed), Q26 (ping = SSH login + Python, not ICMP) all right.
+- 2026-12-03: Step 3.1 done: ansible/ansible.cfg (inventory.ini, interpreter auto_silent,
+  pipelining), inventory template adds StrictHostKeyChecking=accept-new (local_file -/+,
+  VMs untouched). Ping failed "Connection closed by UNKNOWN port 65535": Linux ssh had never
+  trusted m710q (interactive `ssh` is aliased to Windows ssh.exe). Fixed with
+  `command ssh hl-root exit` (no passphrase prompt). `ansible all -m ping` → 3× pong
+  (Python 3.13 on Debian 13).
