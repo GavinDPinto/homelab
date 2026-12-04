@@ -11,4 +11,4 @@ ${name} ansible_host=${vm_ips[name]}
 %{ endfor ~}
 [all:vars]
 ansible_user=gavin
-ansible_ssh_common_args='-o ProxyJump=hl-root'
+ansible_ssh_common_args='-o ProxyJump=hl-root -o StrictHostKeyChecking=accept-new'
