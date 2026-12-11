@@ -1,0 +1,2 @@
+# Real value lives encrypted in vault.yml; this shows which variables exist without decrypting.
+tailscale_authkey: "{{ vault_tailscale_authkey }}"
