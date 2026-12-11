@@ -87,6 +87,17 @@
   (refresh apt only on the run that added the repo); facts like `distribution_release` come
   from the VM, so nothing is hard-coded
 - `no_log: true` hides a task's arguments/output (secrets) even on failure or with -v
+- Bootstrap chicken-and-egg: Ansible must SSH in before it can install Tailscale, so the
+  inventory uses the DHCP IP + `hl-root` jump (host is already on the tailnet); MagicDNS names
+  only work after the tailscale role ran. Rebuild gotcha: old `mon01` device still in the
+  tailnet → new one becomes `mon01-1`; remove old devices in the admin console first
+- systemd unit: [Unit] ordering (After=network-online), [Service] User/ExecStart/Restart=on-failure
+  + sandboxing (ProtectSystem=strict etc.), [Install] WantedBy = what `enabled` hooks into;
+  `daemon_reload` after changing unit files. `template` = copy + Jinja2 variables
+- get_url `checksum: sha256:<url of sums file>` verifies downloads; keep downloads out of /tmp
+  (Debian 13 wipes it on boot → re-download → not idempotent); `unarchive creates:` skips
+- Containers on mon01 don't get Tailscale DNS for free: host uses systemd-resolved (127.0.0.53
+  stub, MagicDNS only on the tailscale0 link), Docker hands containers the eth0 upstreams
 - Tags: devices joined with a tagged key belong to the tag, not your user, so they don't expire
   with your login and can get their own access rules
 
@@ -118,10 +129,16 @@
 - 2026-12-10 Q30: picked "always run `tailscale up --authkey`" ❌. Joining is not idempotent:
   a command task reports changed every run, and re-auth fails once the 90-day key expires.
   Right: read `tailscale status` first (changed_when: false), run `up` only if not Running.
+- 2026-12-10 Q37: picked "`curl get.docker.com | sh`" ❌. A shell task always reports changed,
+  can't be pinned, and runs a script you never read as root. Right: Docker's signed apt repo
+  (same pattern as Tailscale) → apt module is idempotent. docker.io = older, no compose plugin.
 
 ## Open questions
 - Tailscale auth key expires ~2027-03-10: VMs already joined keep working, but a rebuild after
   that needs a new key → `ansible-vault edit group_vars/all/vault.yml`
+- Later (after Phase 6 manual cleanup): automate removing old tailnet devices before a rebuild
+  with a `teardown.yml` that calls the Tailscale API (OAuth client in vault). Ephemeral keys
+  rejected: moving the server = offline = VMs removed from the tailnet
 - Later: 1Password SSH agent for Ansible's SSH keys (currently a shared ed25519 key file)
 
 ## Session log
@@ -199,3 +216,21 @@
   vault.yml, vault-pass.sh → 1Password). Second full run: changed=0 on all 3, apt refresh and
   join both skipped (repo unchanged, already Running) ✅. `ssh gavin@mon01 hostname` → mon01
   over MagicDNS, no -J ✅. Root/password SSH refused (step 3.2) ✅. Phase 3 done.
+- 2026-12-10: Phase 3 open question (why inventory still uses IP + jump) 🟡 → ✅ after hint 2:
+  on a fresh VM MagicDNS doesn't know `mon01` yet, so Ansible couldn't connect to install
+  Tailscale (chicken-and-egg); the run would fail.
+- 2026-12-10: Phase 4 start. Step 4.1 (node_exporter) quiz: Q33 Prometheus scrapes (pull) ✅,
+  Q34 targets by Tailscale name ✅, Q35 systemd + own user (restart, boot, least privilege) ✅.
+- 2026-12-10: Step 4.1 open question (what Prometheus records when app02 is down) ✅: scrape
+  fails and it notices; push model = silence looks fine. Refined: it records `up=0` for that
+  target; the Phase 5 HostDown rule (`up == 0` for 2m) turns that into an email.
+- 2026-12-10: node_exporter role (v1.13.1, checksum-verified, systemd unit from a template):
+  Gavin reports 2nd run changed=0, mon01 curls app01:9100 over Tailscale, SIGKILL → back to
+  active ✅. Claude re-checked: `systemctl is-active node_exporter` active on all 3. Step 4.1
+  done.
+- 2026-12-10: Step 4.2 (docker) quiz: Q36 Compose = one file, easy upgrades ✅, Q37 ❌ (see
+  re-test list).
+- 2026-12-10: Step 4.2 open question (container DNS) 🟡: right that the container can't resolve
+  app01. Fix: the full `.ts.net` name doesn't help (the housing DNS doesn't know it either, and
+  it puts the tailnet name in the public repo); point the container at Tailscale's DNS with
+  `dns: [100.100.100.100]` in compose.
