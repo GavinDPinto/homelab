@@ -96,6 +96,8 @@
   `daemon_reload` after changing unit files. `template` = copy + Jinja2 variables
 - get_url `checksum: sha256:<url of sums file>` verifies downloads; keep downloads out of /tmp
   (Debian 13 wipes it on boot → re-download → not idempotent); `unarchive creates:` skips
+- PromQL basics: a metric name (`node_load1`) returns one series per target, filter with labels
+  (`{group="apps"}`); load average = processes running or waiting, compare to core count
 - Containers on mon01 don't get Tailscale DNS for free: host uses systemd-resolved (127.0.0.53
   stub, MagicDNS only on the tailscale0 link), Docker hands containers the eth0 upstreams
 - Tags: devices joined with a tagged key belong to the tag, not your user, so they don't expire
@@ -234,3 +236,14 @@
   app01. Fix: the full `.ts.net` name doesn't help (the housing DNS doesn't know it either, and
   it puts the tailnet name in the public repo); point the container at Tailscale's DNS with
   `dns: [100.100.100.100]` in compose.
+- 2026-12-11: docker role (Docker's signed deb822 repo, mon01 only via a 2nd play on the
+  `monitoring` group): 2nd run changed=0, hello-world OK, Compose v5.8.1. DNS test: default
+  container → app01 NOT FOUND; `--dns 100.100.100.100` → resolves ✅. Step 4.2 done.
+- 2026-12-11: Step 4.3 (Prometheus) quiz: Q38 named volume ✅, Q39 bind 127.0.0.1 ✅, Q40 Jinja2
+  loop over inventory groups ✅.
+- 2026-12-11: Step 4.3 open question (add app03 → scraped) 🟡: terraform apply (new VM, IP via
+  agent → inventory) → ansible-playbook site.yml ✅. Missed the Prometheus side: play 2
+  re-renders prometheus.yml with app03 → template changed → handler restarts Prometheus.
+- 2026-12-11: monitoring role (Prometheus v3.16.0 in Compose, prometheus.yml rendered from
+  inventory groups, promtool `validate:`, 127.0.0.1-only port, Tailscale DNS): 2nd run
+  changed=0, all targets up, UI via `ssh -L 9090:localhost:9090` ✅. Step 4.3 done.
