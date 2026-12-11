@@ -4,7 +4,7 @@
 - [x] Phase 0: Foundations (concepts + quiz), done 2026-12-03
 - [x] Phase 1: Prereqs (API token, cloud-init template, repo + .gitignore), done 2026-12-03
 - [x] Phase 2: Terraform (3 VMs), done 2026-12-03
-- [ ] Phase 3: Ansible base + Tailscale
+- [x] Phase 3: Ansible base + Tailscale, done 2026-12-10
 - [ ] Phase 4: Observability
 - [ ] Phase 5: Email alerting
 - [ ] Phase 6: Prove it (destroy + rebuild, final quiz)
@@ -27,6 +27,10 @@
 - 2026-12-03: The agent's vendor-data snippet goes on the host once by hand (option A,
   documented like the template); Terraform only references it, so no SSH from Terraform to
   the host
+- 2026-12-10: VMs join the tailnet with a reusable, pre-approved auth key tagged `tag:homelab`
+  (90-day expiry, not ephemeral), stored encrypted in `group_vars/all/vault.yml`
+- 2026-12-10: Vault password lives in 1Password (`homelab-ansible-vault`); committed
+  `vault-pass.sh` runs `op read`, wired up with `vault_password_file` in ansible.cfg
 
 ## How we work
 - From 2026-12-03 (step 2.3): Claude gives the full code with explanations instead of hints
@@ -76,6 +80,15 @@
   on first boot; qemu-guest-agent reports the DHCP IP to Proxmox (how Terraform learns it)
 - Clones are copies made once: changing the template later doesn't touch existing VMs → keep
   the template minimal, make ongoing changes with Ansible (or rebuild)
+- ansible-vault: password → (PBKDF2 + random salt) → AES-256 key; the salt sits in the file,
+  plain text only ever exists in memory. `vault_` prefix + plain vars.yml shows which secrets
+  exist without decrypting. `group_vars/all/` loads for every host automatically
+- `register:` saves a task's result; `when: x is changed` runs a task only after a change
+  (refresh apt only on the run that added the repo); facts like `distribution_release` come
+  from the VM, so nothing is hard-coded
+- `no_log: true` hides a task's arguments/output (secrets) even on failure or with -v
+- Tags: devices joined with a tagged key belong to the tag, not your user, so they don't expire
+  with your login and can get their own access rules
 
 ## Quiz answers to re-test
 - 2026-12-03: template `qm` commands were "show me the answer" → later ask what each line
@@ -102,8 +115,13 @@
 - 2026-12-03 Q5: picked `useradd gavin` as idempotent. It isn't: the 2nd run errors with
   "user already exists" even though the end result is the same. Idempotent = 2nd run succeeds
   AND changes nothing. → Re-tested 2026-12-03 (Q25, shuffled): ✅
+- 2026-12-10 Q30: picked "always run `tailscale up --authkey`" ❌. Joining is not idempotent:
+  a command task reports changed every run, and re-auth fails once the 90-day key expires.
+  Right: read `tailscale status` first (changed_when: false), run `up` only if not Running.
 
 ## Open questions
+- Tailscale auth key expires ~2027-03-10: VMs already joined keep working, but a rebuild after
+  that needs a new key → `ansible-vault edit group_vars/all/vault.yml`
 - Later: 1Password SSH agent for Ansible's SSH keys (currently a shared ed25519 key file)
 
 ## Session log
@@ -175,3 +193,9 @@
   all 3 ✅. `sshd -T` on all 3: permitrootlogin/passwordauthentication/
   kbdinteractiveauthentication no (00- file wins). Root and password SSH → "Permission denied
   (publickey)" ✅. Step 3.2 done.
+- 2026-12-10: Step 3.3 quiz: Q30 ❌ (see re-test list), Q31 (no_log hides the auth key) ✅,
+  Q32 re-test of Q13 shuffled (vault password in 1Password + script) ✅.
+- 2026-12-10: tailscale role + vault (tag:homelab in tagOwners, tagged reusable key in
+  vault.yml, vault-pass.sh → 1Password). Second full run: changed=0 on all 3, apt refresh and
+  join both skipped (repo unchanged, already Running) ✅. `ssh gavin@mon01 hostname` → mon01
+  over MagicDNS, no -J ✅. Root/password SSH refused (step 3.2) ✅. Phase 3 done.
