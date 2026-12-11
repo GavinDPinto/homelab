@@ -1,3 +1,9 @@
 monitoring_dir: /opt/monitoring
 prometheus_version: "3.16.0"
 prometheus_retention: 30d
+grafana_version: "13.4.0"
+grafana_dashboards:
+  - name: node-exporter-full
+    id: 1860
+    revision: 46
+    checksum: "sha256:e58ddc5dc535d4c901f94da9648bc3e3d5ae7b6f78e98e185bce8b289961cea3"

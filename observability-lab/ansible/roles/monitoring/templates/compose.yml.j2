@@ -17,5 +17,23 @@ services:
     dns:
       - 100.100.100.100
 
+  grafana:
+    image: grafana/grafana:{{ grafana_version }}
+    restart: unless-stopped
+    env_file:
+      - ./grafana/grafana.env
+    environment:
+      GF_SERVER_ROOT_URL: "{{ grafana_url }}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   prometheus-data:
+  grafana-data:

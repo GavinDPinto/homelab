@@ -8,6 +8,9 @@
   loop:
     - "{{ monitoring_dir }}"
     - "{{ monitoring_dir }}/prometheus"
+    - "{{ monitoring_dir }}/grafana/provisioning/datasources"
+    - "{{ monitoring_dir }}/grafana/provisioning/dashboards"
+    - "{{ monitoring_dir }}/grafana/dashboards"
 
 - name: Write the Prometheus config (checked with promtool first)
   ansible.builtin.template:
@@ -23,6 +26,54 @@
       check config /tmp/prometheus.yml
   notify: Restart Prometheus
 
+- name: Grafana data source (Prometheus)
+  ansible.builtin.copy:
+    src: grafana-datasources.yml
+    dest: "{{ monitoring_dir }}/grafana/provisioning/datasources/datasources.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Grafana
+
+- name: Grafana dashboard provider (load dashboards from a folder)
+  ansible.builtin.copy:
+    src: grafana-dashboards.yml
+    dest: "{{ monitoring_dir }}/grafana/provisioning/dashboards/dashboards.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Grafana
+
+- name: Download Grafana dashboards (pinned revision, checksum verified)
+  ansible.builtin.get_url:
+    url: "https://grafana.com/api/dashboards/{{ item.id }}/revisions/{{ item.revision }}/download"
+    dest: "{{ monitoring_dir }}/grafana/dashboards/{{ item.name }}.json"
+    checksum: "{{ item.checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ grafana_dashboards }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Grafana secrets file (admin password)
+  ansible.builtin.template:
+    src: grafana.env.j2
+    dest: "{{ monitoring_dir }}/grafana/grafana.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Look up mon01's tailnet name (for Grafana's address)
+  ansible.builtin.command: tailscale status --json
+  register: monitoring_ts_status
+  changed_when: false
+
+- name: Remember Grafana's HTTPS address
+  ansible.builtin.set_fact:
+    grafana_url: "https://{{ (monitoring_ts_status.stdout | from_json).Self.DNSName | regex_replace('\\.$', '') }}"
+
 - name: Write the compose file
   ansible.builtin.template:
     src: compose.yml.j2
@@ -35,3 +86,13 @@
   community.docker.docker_compose_v2:
     project_src: "{{ monitoring_dir }}"
     state: present
+
+- name: Check what tailscale serve is sharing
+  ansible.builtin.command: tailscale serve status --json
+  register: monitoring_serve_status
+  changed_when: false
+
+- name: Share Grafana on the tailnet over HTTPS
+  ansible.builtin.command: tailscale serve --bg http://127.0.0.1:3000
+  when: "'http://127.0.0.1:3000' not in monitoring_serve_status.stdout"
+  timeout: 60
