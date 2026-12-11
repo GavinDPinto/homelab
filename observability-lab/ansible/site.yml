@@ -5,3 +5,10 @@
     - base
     - tailscale
     - node_exporter
+
+- name: Monitoring server
+  hosts: monitoring
+  become: true
+  roles:
+    - docker
+    - monitoring

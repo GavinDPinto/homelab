@@ -1,0 +1,3 @@
+monitoring_dir: /opt/monitoring
+prometheus_version: "3.16.0"
+prometheus_retention: 30d
