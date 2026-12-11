@@ -96,6 +96,11 @@
   `daemon_reload` after changing unit files. `template` = copy + Jinja2 variables
 - get_url `checksum: sha256:<url of sums file>` verifies downloads; keep downloads out of /tmp
   (Debian 13 wipes it on boot → re-download → not idempotent); `unarchive creates:` skips
+- Grafana provisioning: data sources (YAML) + dashboard provider (folder of JSON) loaded at
+  startup; provisioned dashboards can't be saved from the UI → export JSON into the role.
+  Compose services reach each other by service name (`http://prometheus:9090`).
+  `GF_SECURITY_ADMIN_PASSWORD` only applies when grafana.db is first created
+- Secrets on the VM: keep compose.yml secret-free, put secrets in a 0600 env file (`no_log`)
 - PromQL basics: a metric name (`node_load1`) returns one series per target, filter with labels
   (`{group="apps"}`); load average = processes running or waiting, compare to core count
 - Containers on mon01 don't get Tailscale DNS for free: host uses systemd-resolved (127.0.0.53
@@ -247,3 +252,12 @@
 - 2026-12-11: monitoring role (Prometheus v3.16.0 in Compose, prometheus.yml rendered from
   inventory groups, promtool `validate:`, 127.0.0.1-only port, Tailscale DNS): 2nd run
   changed=0, all targets up, UI via `ssh -L 9090:localhost:9090` ✅. Step 4.3 done.
+- 2026-12-11: Step 4.4 (Grafana) quiz: Q41 provisioning files ✅, Q42 admin password in
+  ansible-vault ✅, Q43 `tailscale serve` (HTTPS, tailnet only, works on phone) ✅.
+- 2026-12-11: Step 4.4 open question (edit a provisioned dashboard in the UI) ✅: changes
+  don't live in the file, so they're lost; keep them as code. Detail: Grafana refuses to save
+  provisioned dashboards (allowUiUpdates: false) → Export JSON → put it in the role → commit.
+- 2026-12-11: Grafana 13.4.0 in the monitoring role (provisioned Prometheus data source +
+  Node Exporter Full rev 46 with pinned checksum, admin password vaulted in a 0600 env file,
+  ROOT_URL from `tailscale status`, `tailscale serve` → HTTPS on the tailnet): 2nd run
+  changed=0, serve status good, Grafana loads at the tailnet HTTPS address ✅. Step 4.4 done.
