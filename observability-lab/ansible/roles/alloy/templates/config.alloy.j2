@@ -1,0 +1,32 @@
+// {{ ansible_managed }}
+
+// Read this machine's systemd journal (everything journalctl shows).
+loki.source.journal "journal" {
+  forward_to    = [loki.write.loki.receiver]
+  relabel_rules = loki.relabel.journal.rules
+  labels        = {
+    host = "{{ inventory_hostname }}",
+  }
+}
+
+// Turn two journal fields into Loki labels (a small, fixed set).
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+}
+
+// Push everything to Loki on mon01, over Tailscale.
+loki.write "loki" {
+  endpoint {
+    url = "{{ alloy_loki_url }}"
+  }
+}

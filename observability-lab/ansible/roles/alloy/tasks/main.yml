@@ -1,0 +1,60 @@
+- name: Create the apt keyrings folder
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add Grafana's package signing key
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg.key
+    dest: /etc/apt/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Add Grafana's package repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grafana.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://apt.grafana.com
+      Suites: stable
+      Components: main
+      Signed-By: /etc/apt/keyrings/grafana.asc
+  register: alloy_repo
+
+- name: Refresh the package list after adding the repo
+  ansible.builtin.apt:
+    update_cache: true
+  when: alloy_repo is changed
+
+- name: Install Alloy {{ alloy_version }}
+  ansible.builtin.apt:
+    name: "alloy={{ alloy_version }}"
+    state: present
+
+- name: Let Alloy read the systemd journal
+  ansible.builtin.user:
+    name: alloy
+    groups: systemd-journal
+    append: true
+  notify: Restart alloy
+
+- name: Write the Alloy config (syntax-checked first)
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/bin/alloy fmt %s
+  notify: Restart alloy
+
+- name: Start Alloy now and on every boot
+  ansible.builtin.systemd_service:
+    name: alloy
+    state: started
+    enabled: true

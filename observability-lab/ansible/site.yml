@@ -12,3 +12,9 @@
   roles:
     - docker
     - monitoring
+
+- name: Ship logs to Loki
+  hosts: all
+  become: true
+  roles:
+    - alloy
