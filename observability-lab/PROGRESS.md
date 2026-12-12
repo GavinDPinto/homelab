@@ -5,7 +5,7 @@
 - [x] Phase 1: Prereqs (API token, cloud-init template, repo + .gitignore), done 2026-12-03
 - [x] Phase 2: Terraform (3 VMs), done 2026-12-03
 - [x] Phase 3: Ansible base + Tailscale, done 2026-12-10
-- [ ] Phase 4: Observability
+- [x] Phase 4: Observability, done 2026-12-11
 - [ ] Phase 5: Email alerting
 - [ ] Phase 6: Prove it (destroy + rebuild, final quiz)
 
@@ -105,6 +105,9 @@
   (Prometheus) still try the search domain; musl/Alpine (pve-exporter) then never does, so
   bare `m710q` fails ("Try again"). Fix: `dns_opt: [ndots:1]`. Debug path: target lastError
   (HTTP 500) → `docker logs` → compare /etc/resolv.conf → test in a throwaway `docker run`
+- A machine's own name doesn't go through Tailscale: /etc/hosts maps it to 127.0.1.1 and
+  systemd-resolved adds the machine's own addresses (IPv6 first), none of which hit
+  `tailscale serve` or Docker's 127.0.0.1 port. To reach a service on yourself, use 127.0.0.1
 - PromQL basics: a metric name (`node_load1`) returns one series per target, filter with labels
   (`{group="apps"}`); load average = processes running or waiting, compare to core count
 - Containers on mon01 don't get Tailscale DNS for free: host uses systemd-resolved (127.0.0.53
@@ -276,3 +279,16 @@
 - 2026-12-11: after `dns_opt: [ndots:1]`: 2nd run changed=0 on all 3, all 5 targets up incl.
   m710q ✅. Read-only prometheus@pve token documented in docs/07 (owner's answers + pasted
   permissions output). Step 4.5 done.
+- 2026-12-11: Step 4.6 (Loki + Alloy) quiz: Q47 Promtail is EOL → Alloy ✅, Q48 Loki on
+  127.0.0.1 + `tailscale serve` TCP 3100 ✅, Q49 few labels (host + unit) ✅.
+- 2026-12-11: Step 4.6 open question (why push logs) 🟡: real time ✅. Missing: a metric is a
+  current value (a missed scrape loses little), a log line is a one-time event that must not
+  be lost or doubled; the agent next to the source tails it and saves its own position.
+- 2026-12-11: Loki + alloy first run: Loki only listed app01, app02. mon01's Alloy log:
+  "final error sending batch, no retries left, dropping data" for mon01:3100. `getent hosts
+  mon01` on mon01 → its own IPv6/link-local addresses (+ 127.0.1.1 in /etc/hosts), so
+  `curl mon01:3100` fails while its Tailscale IPv4 and 127.0.0.1 work. Fix: alloy pushes to
+  127.0.0.1 on the monitoring host itself.
+- 2026-12-11: after the 127.0.0.1 fix: Gavin reports all checks good (2nd run changed=0, test
+  line visible in Grafana Explore). Claude re-checked: Loki hosts app01, app02, mon01; all 5
+  Prometheus targets up. Step 4.6 done. Phase 4 done (all targets UP, logs from all hosts).
