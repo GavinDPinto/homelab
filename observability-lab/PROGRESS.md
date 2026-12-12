@@ -101,6 +101,10 @@
   Compose services reach each other by service name (`http://prometheus:9090`).
   `GF_SECURITY_ADMIN_PASSWORD` only applies when grafana.db is first created
 - Secrets on the VM: keep compose.yml secret-free, put secrets in a 0600 env file (`no_log`)
+- Same DNS settings, different results: Docker gives containers `ndots:0`. Go programs
+  (Prometheus) still try the search domain; musl/Alpine (pve-exporter) then never does, so
+  bare `m710q` fails ("Try again"). Fix: `dns_opt: [ndots:1]`. Debug path: target lastError
+  (HTTP 500) → `docker logs` → compare /etc/resolv.conf → test in a throwaway `docker run`
 - PromQL basics: a metric name (`node_load1`) returns one series per target, filter with labels
   (`{group="apps"}`); load average = processes running or waiting, compare to core count
 - Containers on mon01 don't get Tailscale DNS for free: host uses systemd-resolved (127.0.0.53
@@ -261,3 +265,14 @@
   Node Exporter Full rev 46 with pinned checksum, admin password vaulted in a 0600 env file,
   ROOT_URL from `tailscale status`, `tailscale serve` → HTTPS on the tailnet): 2nd run
   changed=0, serve status good, Grafana loads at the tailnet HTTPS address ✅. Step 4.4 done.
+- 2026-12-11: Step 4.5 (pve-exporter) quiz: Q44 separate prometheus@pve user + PVEAuditor ✅,
+  Q45 on mon01 in Compose ✅, Q46 `m710q` via Tailscale DNS ✅.
+- 2026-12-11: Step 4.5 open question (stolen read-only token) ✅: can read everything PVE
+  shows, can't change anything; revoke + make a new one. Added: the API is only reachable over
+  Tailscale (no port forwarding), and rotating = new token → `ansible-vault edit` → re-run.
+- 2026-12-11: pve-exporter first run: m710q target down (HTTP 500). Logs: NameResolutionError
+  for m710q. Cause: Alpine/musl + Docker's ndots:0 skips the tailnet search domain. Tested
+  `--dns-option ndots:1` in a throwaway container → resolves. Fix: `dns_opt: [ndots:1]`.
+- 2026-12-11: after `dns_opt: [ndots:1]`: 2nd run changed=0 on all 3, all 5 targets up incl.
+  m710q ✅. Read-only prometheus@pve token documented in docs/07 (owner's answers + pasted
+  permissions output). Step 4.5 done.
