@@ -1,3 +1,4 @@
 # Real value lives encrypted in vault.yml; this shows which variables exist without decrypting.
 tailscale_authkey: "{{ vault_tailscale_authkey }}"
 grafana_admin_password: "{{ vault_grafana_admin_password }}"
+pve_exporter_token: "{{ vault_pve_exporter_token }}"

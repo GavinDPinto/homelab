@@ -10,7 +10,9 @@
     - "{{ monitoring_dir }}/prometheus"
     - "{{ monitoring_dir }}/grafana/provisioning/datasources"
     - "{{ monitoring_dir }}/grafana/provisioning/dashboards"
+    - "{{ monitoring_dir }}/grafana/downloads"
     - "{{ monitoring_dir }}/grafana/dashboards"
+    - "{{ monitoring_dir }}/pve-exporter"
 
 - name: Write the Prometheus config (checked with promtool first)
   ansible.builtin.template:
@@ -47,7 +49,7 @@
 - name: Download Grafana dashboards (pinned revision, checksum verified)
   ansible.builtin.get_url:
     url: "https://grafana.com/api/dashboards/{{ item.id }}/revisions/{{ item.revision }}/download"
-    dest: "{{ monitoring_dir }}/grafana/dashboards/{{ item.name }}.json"
+    dest: "{{ monitoring_dir }}/grafana/downloads/{{ item.name }}.json"
     checksum: "{{ item.checksum }}"
     owner: root
     group: root
@@ -56,10 +58,38 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Read the downloaded dashboards
+  ansible.builtin.slurp:
+    src: "{{ monitoring_dir }}/grafana/downloads/{{ item.name }}.json"
+  loop: "{{ grafana_dashboards }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: monitoring_dashboard_files
+
+- name: Install dashboards, pointed at our Prometheus data source
+  ansible.builtin.copy:
+    content: "{{ item.content | b64decode | replace('${DS_PROMETHEUS}', 'prometheus') }}"
+    dest: "{{ monitoring_dir }}/grafana/dashboards/{{ item.item.name }}.json"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ monitoring_dashboard_files.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+
 - name: Grafana secrets file (admin password)
   ansible.builtin.template:
     src: grafana.env.j2
     dest: "{{ monitoring_dir }}/grafana/grafana.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: pve-exporter secrets file (Proxmox API token)
+  ansible.builtin.template:
+    src: pve-exporter.env.j2
+    dest: "{{ monitoring_dir }}/pve-exporter/pve-exporter.env"
     owner: root
     group: root
     mode: "0600"

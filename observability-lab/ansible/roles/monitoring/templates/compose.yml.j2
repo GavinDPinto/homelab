@@ -34,6 +34,17 @@ services:
     depends_on:
       - prometheus
 
+  pve-exporter:
+    image: prompve/prometheus-pve-exporter:{{ pve_exporter_version }}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./pve-exporter/pve-exporter.env
+    dns:
+      - 100.100.100.100
+    dns_opt:
+      - ndots:1
+
 volumes:
   prometheus-data:
   grafana-data:
