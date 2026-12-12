@@ -35,7 +35,7 @@ Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
 ```
 README.md             overview, hardware summary, status, doc index
 docs/01-hardware.md   hardware (owner-written)
-docs/02-06-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template
+docs/02-07-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token
 docs/decisions/       ADR-style notes, numbered NNNN-title.md (template: 0000)
 .gitignore         blocks secrets, ISOs/images, tfstate, OS junk
 ```
