@@ -45,6 +45,18 @@ services:
     dns_opt:
       - ndots:1
 
+  loki:
+    image: grafana/loki:{{ loki_version }}
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/loki/config.yml
+    volumes:
+      - ./loki/config.yml:/etc/loki/config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:

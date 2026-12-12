@@ -13,6 +13,7 @@
     - "{{ monitoring_dir }}/grafana/downloads"
     - "{{ monitoring_dir }}/grafana/dashboards"
     - "{{ monitoring_dir }}/pve-exporter"
+    - "{{ monitoring_dir }}/loki"
 
 - name: Write the Prometheus config (checked with promtool first)
   ansible.builtin.template:
@@ -28,7 +29,21 @@
       check config /tmp/prometheus.yml
   notify: Restart Prometheus
 
-- name: Grafana data source (Prometheus)
+- name: Write the Loki config (checked by Loki first)
+  ansible.builtin.copy:
+    src: loki-config.yml
+    dest: "{{ monitoring_dir }}/loki/config.yml"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: >-
+      docker run --rm --user root --network none
+      -v %s:/tmp/loki.yml:ro
+      grafana/loki:{{ loki_version }}
+      -config.file=/tmp/loki.yml -verify-config
+  notify: Restart Loki
+
+- name: Grafana data sources (Prometheus + Loki)
   ansible.builtin.copy:
     src: grafana-datasources.yml
     dest: "{{ monitoring_dir }}/grafana/provisioning/datasources/datasources.yml"
@@ -125,4 +140,9 @@
 - name: Share Grafana on the tailnet over HTTPS
   ansible.builtin.command: tailscale serve --bg http://127.0.0.1:3000
   when: "'http://127.0.0.1:3000' not in monitoring_serve_status.stdout"
+  timeout: 60
+
+- name: Share Loki's log intake port on the tailnet
+  ansible.builtin.command: tailscale serve --bg --tcp 3100 tcp://127.0.0.1:3100
+  when: "'127.0.0.1:3100' not in monitoring_serve_status.stdout"
   timeout: 60
