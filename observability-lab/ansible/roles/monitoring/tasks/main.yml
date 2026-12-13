@@ -15,6 +15,20 @@
     - "{{ monitoring_dir }}/pve-exporter"
     - "{{ monitoring_dir }}/loki"
 
+- name: Write the alert rules (checked with promtool first)
+  ansible.builtin.copy:
+    src: alert-rules.yml
+    dest: "{{ monitoring_dir }}/prometheus/alert-rules.yml"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: >-
+      docker run --rm --user root --network none
+      -v %s:/tmp/alert-rules.yml:ro
+      --entrypoint promtool prom/prometheus:v{{ prometheus_version }}
+      check rules /tmp/alert-rules.yml
+  notify: Restart Prometheus
+
 - name: Write the Prometheus config (checked with promtool first)
   ansible.builtin.template:
     src: prometheus.yml.j2
@@ -25,6 +39,7 @@
     validate: >-
       docker run --rm --user root --network none
       -v %s:/tmp/prometheus.yml:ro
+      -v {{ monitoring_dir }}/prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
       --entrypoint promtool prom/prometheus:v{{ prometheus_version }}
       check config /tmp/prometheus.yml
   notify: Restart Prometheus
