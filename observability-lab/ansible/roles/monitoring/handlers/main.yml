@@ -18,3 +18,10 @@
     services:
       - loki
     state: restarted
+
+- name: Restart Alertmanager
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_dir }}"
+    services:
+      - alertmanager
+    state: restarted

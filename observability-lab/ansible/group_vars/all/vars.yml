@@ -2,3 +2,5 @@
 tailscale_authkey: "{{ vault_tailscale_authkey }}"
 grafana_admin_password: "{{ vault_grafana_admin_password }}"
 pve_exporter_token: "{{ vault_pve_exporter_token }}"
+alertmanager_smtp_password: "{{ vault_alertmanager_smtp_password }}"
+alert_email: "{{ vault_alert_email }}"

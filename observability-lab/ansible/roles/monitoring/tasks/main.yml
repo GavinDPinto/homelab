@@ -14,6 +14,7 @@
     - "{{ monitoring_dir }}/grafana/dashboards"
     - "{{ monitoring_dir }}/pve-exporter"
     - "{{ monitoring_dir }}/loki"
+    - "{{ monitoring_dir }}/alertmanager"
 
 - name: Write the alert rules (checked with promtool first)
   ansible.builtin.copy:
@@ -133,6 +134,21 @@
 - name: Remember Grafana's HTTPS address
   ansible.builtin.set_fact:
     grafana_url: "https://{{ (monitoring_ts_status.stdout | from_json).Self.DNSName | regex_replace('\\.$', '') }}"
+
+- name: Write the Alertmanager config (checked with amtool first)
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ monitoring_dir }}/alertmanager/alertmanager.yml"
+    owner: "65534"
+    group: "65534"
+    mode: "0600"
+    validate: >-
+      docker run --rm --user root --network none
+      -v %s:/tmp/alertmanager.yml:ro
+      --entrypoint amtool prom/alertmanager:v{{ alertmanager_version }}
+      check-config /tmp/alertmanager.yml
+  no_log: true
+  notify: Restart Alertmanager
 
 - name: Write the compose file
   ansible.builtin.template:

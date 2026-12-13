@@ -4,6 +4,7 @@ prometheus_retention: 30d
 grafana_version: "13.4.0"
 pve_exporter_version: "3.12.0"
 loki_version: "3.7.11"
+alertmanager_version: "0.35.1"
 pve_host: m710q
 grafana_dashboards:
   - name: node-exporter-full

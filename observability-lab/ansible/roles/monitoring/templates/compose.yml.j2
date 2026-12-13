@@ -57,7 +57,20 @@ services:
     ports:
       - "127.0.0.1:3100:3100"
 
+  alertmanager:
+    image: prom/alertmanager:v{{ alertmanager_version }}
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+
 volumes:
   prometheus-data:
   grafana-data:
   loki-data:
+  alertmanager-data:
