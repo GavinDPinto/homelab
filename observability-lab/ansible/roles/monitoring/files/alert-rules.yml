@@ -45,3 +45,10 @@ groups:
         annotations:
           summary: "Proxmox node {{ $labels.id }} is down"
           description: "pve-exporter reports the Proxmox node as down for 2 minutes."
+      
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Always firing, so healthchecks.io knows alerting works"

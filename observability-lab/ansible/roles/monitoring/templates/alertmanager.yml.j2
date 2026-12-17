@@ -15,6 +15,12 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 4h
+  routes:
+    - matchers: ['alertname="Watchdog"']
+      receiver: healthchecks
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
 
 receivers:
   - name: email
@@ -24,3 +30,7 @@ receivers:
         headers:
           Subject: '{% raw %}{{ template "email.subject" . }}{% endraw %}'
         html: '{% raw %}{{ template "email.html" . }}{% endraw %}<p><a href="{{ grafana_url }}">Open Grafana</a></p>'
+  - name: healthchecks
+    webhook_configs:
+      - url: "{{ healthchecks_ping_url }}"
+        send_resolved: false
