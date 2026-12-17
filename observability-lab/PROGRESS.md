@@ -7,7 +7,7 @@
 - [x] Phase 3: Ansible base + Tailscale, done 2026-12-10
 - [x] Phase 4: Observability, done 2026-12-11
 - [x] Phase 5: Email alerting, done 2026-12-16
-- [ ] Phase 6: Prove it (destroy + rebuild, final quiz)
+- [x] Phase 6: Prove it (destroy + rebuild, final quiz), done 2026-12-16 (in another session)
 
 ## Decisions
 - 2026-12-02: VMs use DHCP, not static IPs (server moves between housing and home)
@@ -320,3 +320,5 @@
   webhook receiver to healthchecks.io (check `mon01-watchdog`, period 1m, grace 5m, URL in
   vault). Check green; stopped Alertmanager → check went late → healthchecks.io email;
   restarted → green ✅. Phase 5 done. Next: Phase 6 (destroy + rebuild, final quiz).
+- 2026-12-16: Gavin reports Phase 6 done (destroy + rebuild from scratch, final quiz) in another
+  session; details weren't logged here. Lab finished.
