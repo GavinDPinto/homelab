@@ -6,7 +6,7 @@
 - [x] Phase 2: Terraform (3 VMs), done 2026-12-03
 - [x] Phase 3: Ansible base + Tailscale, done 2026-12-10
 - [x] Phase 4: Observability, done 2026-12-11
-- [ ] Phase 5: Email alerting
+- [x] Phase 5: Email alerting, done 2026-12-16
 - [ ] Phase 6: Prove it (destroy + rebuild, final quiz)
 
 ## Decisions
@@ -115,6 +115,18 @@
 - Tags: devices joined with a tagged key belong to the tag, not your user, so they don't expire
   with your login and can get their own access rules
 
+- Jinja2 (Ansible) and Go templates (Prometheus/Alertmanager) both use `{{ }}`: a file full
+  of Go template code goes on with `copy` from `files/`; inside a `.j2` file, wrap Go parts
+  in `{% raw %}...{% endraw %}` so Jinja leaves them alone
+- Alertmanager email template: `define "email.subject"` / `"email.html"`, loaded with a
+  `templates:` glob; the file must also be mounted into the container
+- Dead man's switch ("who monitors the monitor?"): Watchdog = `vector(1)`, always firing,
+  routed to a webhook that pings healthchecks.io every minute (`repeat_interval: 1m`). If
+  mon01, Prometheus, Alertmanager or the internet dies, pings stop and healthchecks.io emails
+  from outside. `up == 1` is wrong: it depends on target health, not just the pipeline
+- A ping URL is a secret (anyone holding it can fake "healthy") → vault, never the repo
+- `docker compose up <svc>` without `-d` attaches to the logs; Ctrl+C stops it
+
 ## Quiz answers to re-test
 - 2026-12-03: template `qm` commands were "show me the answer" → later ask what each line
   does (import-from, ide2 cloudinit, boot order, serial console, agent, qm template)
@@ -146,6 +158,12 @@
 - 2026-12-10 Q37: picked "`curl get.docker.com | sh`" ❌. A shell task always reports changed,
   can't be pinned, and runs a script you never read as root. Right: Docker's signed apt repo
   (same pattern as Tailscale) → apt module is idempotent. docker.io = older, no compose plugin.
+
+- 2026-12-16 (step 5.3b): picked `template` module for the Go email template ❌. Jinja
+  would try to fill `{{ .Labels.instance }}` and fail. Right: `copy` from `files/`.
+- 2026-12-16 (step 5.4): picked `up > 0 or up == 0` for Watchdog ❌. Right: `vector(1)`
+  (no dependency on targets, one alert). Picked ping URL straight in alertmanager.yml.j2 ❌.
+  Right: vault (it's a secret, repo is public). Open question (why not `up == 1`) was "idk".
 
 ## Open questions
 - Tailscale auth key expires ~2027-03-10: VMs already joined keep working, but a rebuild after
@@ -292,3 +310,13 @@
 - 2026-12-11: after the 127.0.0.1 fix: Gavin reports all checks good (2nd run changed=0, test
   line visible in Grafana Explore). Claude re-checked: Loki hosts app01, app02, mon01; all 5
   Prometheus targets up. Step 4.6 done. Phase 4 done (all targets UP, logs from all hosts).
+- 2026-12-12: Steps 5.1-5.2: alert rules + Alertmanager with Gmail. Test: stopped
+  node_exporter on app02 → HostDown email after ~2.5 min, RESOLVED email after restart ✅.
+- 2026-12-16: Step 5.3b quiz: 2/3 (see re-test list), open question (Grafana link shows why,
+  not just what) ✅. email.tmpl copied from files/, mounted into the container, subject + html
+  wired in with `{% raw %}`, Grafana link from the existing `grafana_url` fact. Test email
+  shows the new layout ✅. Step 5.3b done.
+- 2026-12-16: Step 5.4 quiz: 1/3 (see re-test list). Watchdog rule (`vector(1)`), own route +
+  webhook receiver to healthchecks.io (check `mon01-watchdog`, period 1m, grace 5m, URL in
+  vault). Check green; stopped Alertmanager → check went late → healthchecks.io email;
+  restarted → green ✅. Phase 5 done. Next: Phase 6 (destroy + rebuild, final quiz).
