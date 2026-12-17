@@ -1,0 +1,13 @@
+{{ define "email.subject" }}[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} on {{ .CommonLabels.instance }}{{ end }}
+
+{{ define "email.html" }}
+<h2>{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}</h2>
+{{ range .Alerts }}
+<p>
+<b>Host:</b> {{ .Labels.instance }}<br>
+<b>Severity:</b> {{ .Labels.severity }}<br>
+<b>Description:</b> {{ .Annotations.description }}<br>
+<b>Started:</b> {{ .StartsAt.Format "2006-01-02 15:04 MST" }}
+</p>
+{{ end }}
+{{ end }}

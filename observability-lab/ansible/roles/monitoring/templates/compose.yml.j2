@@ -65,6 +65,7 @@ services:
       - --storage.path=/alertmanager
     volumes:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./alertmanager/email.tmpl:/etc/alertmanager/email.tmpl:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"

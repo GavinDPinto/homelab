@@ -135,6 +135,15 @@
   ansible.builtin.set_fact:
     grafana_url: "https://{{ (monitoring_ts_status.stdout | from_json).Self.DNSName | regex_replace('\\.$', '') }}"
 
+- name: Write the alert email template
+  ansible.builtin.copy:
+    src: email.tmpl
+    dest: "{{ monitoring_dir }}/alertmanager/email.tmpl"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Alertmanager
+
 - name: Write the Alertmanager config (checked with amtool first)
   ansible.builtin.template:
     src: alertmanager.yml.j2

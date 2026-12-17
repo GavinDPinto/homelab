@@ -6,6 +6,9 @@ global:
   smtp_auth_password: "{{ alertmanager_smtp_password }}"
   smtp_require_tls: true
 
+templates:
+  - /etc/alertmanager/*.tmpl
+
 route:
   receiver: email
   group_by: [alertname, instance]
@@ -18,3 +21,6 @@ receivers:
     email_configs:
       - to: "{{ alert_email }}"
         send_resolved: true
+        headers:
+          Subject: '{% raw %}{{ template "email.subject" . }}{% endraw %}'
+        html: '{% raw %}{{ template "email.html" . }}{% endraw %}<p><a href="{{ grafana_url }}">Open Grafana</a></p>'
