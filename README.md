@@ -1,6 +1,6 @@
 # homelab
 
-My first homelab: notes on how it's built, and later the code that runs it.
+My first homelab: notes on how it's built, plus the code that runs it.
 
 > **Goal:** if the SSD dies, I can rebuild everything from this repo.
 
@@ -26,8 +26,27 @@ Full details: [docs/01-hardware.md](docs/01-hardware.md)
 - [x] Install Proxmox VE
 - [x] Switch host networking to DHCP (portable between housing and home)
 - [x] Set up remote access (Tailscale)
+- [x] [Observability lab](observability-lab/): Terraform VMs + Ansible + monitoring + email alerts, rebuilt from scratch to prove it
 - [ ] Test on the other network after the first move
 - [ ] First container
+
+## Observability lab
+
+My first infrastructure-as-code project, in [observability-lab/](observability-lab/):
+
+- **Terraform** creates 3 Debian 13 VMs on Proxmox: `mon01`, `app01`, `app02`.
+- **Ansible** configures them: my user, key-only SSH, automatic updates, Tailscale, node_exporter and Grafana Alloy on every VM.
+- **mon01** runs Prometheus, Grafana, Loki, Alertmanager and pve-exporter in Docker Compose. Grafana is only reachable on my tailnet (`tailscale serve`).
+- **Email alerts** via Gmail: HostDown, DiskAlmostFull, HighMemory, HighCPU, ProxmoxNodeDown. A Watchdog alert pings healthchecks.io, so I also get an email if mon01 itself dies.
+
+Rebuild everything (after the one-time manual setup in docs 05–07):
+
+```bash
+cd observability-lab/terraform && source .env && terraform apply
+cd ../ansible && ansible-playbook site.yml
+```
+
+Step-by-step log, decisions and problems hit: [observability-lab/PROGRESS.md](observability-lab/PROGRESS.md)
 
 ## Docs
 
@@ -60,10 +79,14 @@ homelab/
 │       ├── 0001-used-mini-pc.md
 │       ├── 0002-proxmox.md
 │       └── 0003-tailscale.md
+├── observability-lab/
+│   ├── PROGRESS.md      progress log, decisions, problems hit
+│   ├── terraform/       VMs + generated Ansible inventory
+│   └── ansible/         site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
 └── .gitignore
 ```
 
 ## Rules for this repo
 
-- **No secrets.** Passwords, auth keys, API tokens and private keys stay out of git.
+- **No secrets.** Passwords, auth keys, API tokens and private keys stay out of git. The lab's Ansible vault file is committed, but only encrypted (its password lives in 1Password).
 - **No identifying network info** (MAC addresses, public IPs), since the repo is public.
