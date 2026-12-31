@@ -3,7 +3,7 @@
 Context for Claude Code working in this repo.
  
 ## What this is
-Gavin's first homelab. This repo documents how it's built and holds the infra code that runs it (so far: `observability-lab/`). Goal: rebuild everything from this repo if the SSD dies. The Proxmox install is manual; everything after it gets documented, then automated.
+Gavin's first homelab. This repo documents how it's built and holds the infra code that runs it (`terraform/`, `ansible/`). Goal: rebuild everything from this repo if the SSD dies. The Proxmox install is manual; everything after it gets documented, then automated.
  
 ## Hardware
 - Lenovo ThinkCentre M710q Tiny, refurbished (Good), bought Nov 2026 for $219.78 CAD from Best Buy Canada (marketplace seller "AT Computer"); owner keeps order info privately for returns/warranty
@@ -24,7 +24,7 @@ Gavin's first homelab. This repo documents how it's built and holds the infra co
 - To verify after first move: gets an address on the other network, Tailscale works, stale /etc/hosts line causes no issues
 - Housing network: router is owned and controlled by the owner's family, so no third-party network rules apply
 - Tailscale on laptop + phone. SSH over Tailscale works; laptop SSH config has `hl-*` aliases (`ssh hl-root`), Windows and WSL share one ed25519 key
-- Done (2026-12-16): observability lab in `observability-lab/` (Terraform creates 3 VMs, Ansible configures them, Prometheus/Grafana/Loki/Alertmanager on mon01, email alerts + healthchecks.io dead man's switch), rebuilt from scratch to prove it. Log: observability-lab/PROGRESS.md
+- Done (2026-12-16): observability lab, code now in `terraform/` and `ansible/` (Terraform creates 3 VMs, Ansible configures them, Prometheus/Grafana/Loki/Alertmanager on mon01, email alerts + healthchecks.io dead man's switch), rebuilt from scratch to prove it. Log: observability-lab/PROGRESS.md
 - Next: test on the other network after the first move, first container
 ## Later purchases (not now)
 Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
@@ -38,10 +38,12 @@ README.md             overview, hardware summary, status, doc index
 docs/01-hardware.md   hardware (owner-written)
 docs/02-07-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token
 docs/decisions/       ADR-style notes, numbered NNNN-title.md (template: 0000)
-observability-lab/    Terraform + Ansible monitoring lab (own CLAUDE.md, PROGRESS.md)
+terraform/            VMs + generated Ansible inventory
+ansible/              site.yml + roles
+observability-lab/    history of the monitoring lab (own CLAUDE.md, PROGRESS.md)
 .gitignore         blocks secrets, ISOs/images, tfstate, OS junk
 ```
-Infra code so far lives in `observability-lab/` (terraform/, ansible/). Do **not** add new top-level ansible/, terraform/ or services/ folders until asked. Planned later order: Ansible (host config) → OpenTofu/Terraform with bpg/proxmox provider → docker-compose per service.
+Infra code lives in top-level `terraform/` and `ansible/` (moved out of `observability-lab/`). Do **not** add a services/ folder until asked. Planned later order: Ansible (host config) → OpenTofu/Terraform with bpg/proxmox provider → docker-compose per service.
  
 ## Rules
 - Never commit secrets (passwords, Tailscale auth keys, API tokens, private keys). Use a gitignored `.env`.

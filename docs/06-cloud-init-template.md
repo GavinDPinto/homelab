@@ -88,7 +88,7 @@ EOF
 | `packages:` | Installs these with apt on first boot |
 | `runcmd:` → `systemctl start` | Starts the agent on this first boot; on later boots Debian starts it automatically when the VM's agent option is on |
 
-Terraform refers to it as `local:snippets/qemu-guest-agent.yaml` (`vendor_data_file_id` in `observability-lab/terraform/vms.tf`).
+Terraform refers to it as `local:snippets/qemu-guest-agent.yaml` (`vendor_data_file_id` in `terraform/vms.tf`).
 
 ## Check
 
