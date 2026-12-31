@@ -32,7 +32,7 @@ Full details: [docs/01-hardware.md](docs/01-hardware.md)
 
 ## Observability lab
 
-My first infrastructure-as-code project, in [observability-lab/](observability-lab/):
+My first infrastructure-as-code project. The code is in [terraform/](terraform/) and [ansible/](ansible/):
 
 - **Terraform** creates 3 Debian 13 VMs on Proxmox: `mon01`, `app01`, `app02`.
 - **Ansible** configures them: my user, key-only SSH, automatic updates, Tailscale, node_exporter and Grafana Alloy on every VM.
@@ -42,7 +42,7 @@ My first infrastructure-as-code project, in [observability-lab/](observability-l
 Rebuild everything (after the one-time manual setup in docs 05–07):
 
 ```bash
-cd observability-lab/terraform && source .env && terraform apply
+cd terraform && source .env && terraform apply
 cd ../ansible && ansible-playbook site.yml
 ```
 
@@ -79,10 +79,10 @@ homelab/
 │       ├── 0001-used-mini-pc.md
 │       ├── 0002-proxmox.md
 │       └── 0003-tailscale.md
+├── terraform/           VMs + generated Ansible inventory
+├── ansible/             site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
 ├── observability-lab/
-│   ├── PROGRESS.md      progress log, decisions, problems hit
-│   ├── terraform/       VMs + generated Ansible inventory
-│   └── ansible/         site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
+│   └── PROGRESS.md      progress log, decisions, problems hit
 └── .gitignore
 ```
 
