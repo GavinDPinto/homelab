@@ -19,7 +19,7 @@
 - name: Authorize admin SSH key
   ansible.posix.authorized_key:
     user: "{{ base_admin_user }}"
-    key: "{{ base_admin_ssh_key }}"
+    key: "{{ base_admin_ssh_keys | join('\n') }}"
     state: present
     exclusive: true
 

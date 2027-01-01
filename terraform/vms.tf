@@ -37,7 +37,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
     user_account {
       username = "gavin"
-      keys     = [trimspace(file("~/.ssh/id_homelab.pub"))]
+      keys     = [trimspace(file("${path.module}/../ssh-keys/homelab.pub"))]
     }
 
     # Extra cloud-init config on the host: installs + starts qemu-guest-agent

@@ -1,5 +1,7 @@
 base_admin_user: gavin
-base_admin_ssh_key: "{{ lookup('ansible.builtin.file', '~/.ssh/id_homelab.pub' | expanduser) }}"
+base_admin_ssh_keys:
+  - "{{ lookup('ansible.builtin.file', playbook_dir + '/../ssh-keys/homelab.pub') }}"
+  - "{{ lookup('ansible.builtin.file', playbook_dir + '/../ssh-keys/ci.pub') }}"
 base_timezone: America/Toronto
 base_packages:
   - ca-certificates
