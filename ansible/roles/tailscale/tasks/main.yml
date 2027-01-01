@@ -31,6 +31,7 @@
 
 - name: Check whether this VM is already on the tailnet
   ansible.builtin.command: tailscale status --json
+  check_mode: false
   register: tailscale_status
   changed_when: false
   failed_when: false
