@@ -11,4 +11,11 @@ terraform {
       version = "~> 2.9"
     }
   }
+
+  cloud {
+    organization = "gavin-org"
+    workspaces {
+      name = "homelab"
+    }
+  }
 }
