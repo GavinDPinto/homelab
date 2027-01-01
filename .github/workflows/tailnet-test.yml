@@ -1,0 +1,60 @@
+name: tailnet-test
+
+on:
+  pull_request:
+    paths: [".github/workflows/tailnet-test.yml"]
+
+permissions:
+  id-token: write
+
+jobs:
+  before-approval:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_PLAN_CLIENT_ID }}
+          audience: ${{ secrets.TS_PLAN_AUDIENCE }}
+          tags: tag:ci-plan
+          ping: m710q
+      - name: Check what this job can reach
+        run: |
+          fail=0
+          check() {
+            if timeout 5 bash -c "</dev/tcp/$1/$2" 2>/dev/null; then r=open; else r=blocked; fi
+            echo "$1:$2 is $r, should be $3"
+            [ "$r" = "$3" ] || fail=1
+          }
+          check m710q 8006 open
+          check m710q 22 blocked
+          check mon01 22 blocked
+          check svc01 22 blocked
+          exit $fail
+
+  after-approval:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    needs: before-approval
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: m710q,mon01,svc01
+      - name: Check what this job can reach
+        run: |
+          fail=0
+          check() {
+            if timeout 5 bash -c "</dev/tcp/$1/$2" 2>/dev/null; then r=open; else r=blocked; fi
+            echo "$1:$2 is $r, should be $3"
+            [ "$r" = "$3" ] || fail=1
+          }
+          check m710q 8006 open
+          check m710q 22 blocked
+          check mon01 22 open
+          check svc01 22 open
+          check mon01 443 blocked
+          exit $fail
