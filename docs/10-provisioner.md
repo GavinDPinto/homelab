@@ -1,7 +1,7 @@
 # 10 — Provisioner container
 
 - **Date:** 2027-01-01
-- **Status:** works on my laptop; publishing from GitHub still to be confirmed
+- **Status:** done
 
 ## Why
 
@@ -66,7 +66,7 @@ Got "No changes" from Terraform, and `failed=0` on both VMs from Ansible. `--che
 - Don't share the full `--diff` output, since it can include passwords from config files.
 - `--check` always shows "changed" for Tailscale's signing key. It doesn't download files in check mode, so it can't compare them.
 
-- [ ] Image published to GitHub Container Registry after the merge
+- [x] Image published to GitHub Container Registry after the merge. It's public, so it downloads without a login.
 
 ## Problems hit and how I fixed them
 
@@ -74,3 +74,4 @@ Got "No changes" from Terraform, and `failed=0` on both VMs from Ansible. `--che
 |---|---|
 | `terraform init` in the container failed with `Required token could not be found`. The secrets weren't loaded in the terminal that started it. | `exit`, run `source terraform/.env`, and start the container again from the same terminal. Didn't run `terraform login` like the error suggests, because it saves the token in plain text. |
 | `--check` skips `command` tasks, but later tasks need the output of the ones that read Tailscale's status. | Added `check_mode: false` to those three tasks, so they always run. They only read. |
+| The first publish failed with `error from registry: denied`, even though the login worked and all the layers uploaded. Probably because both tags were pushed at the same moment, before the package existed (a guess, the log doesn't say). | Re-ran the failed job. The package existed by then, and it worked. |
