@@ -1,10 +1,10 @@
 variable "vms" {
   description = "VMs to create: name => size"
   type = map(object({
-    cores = number
+    cores  = number
     memory = number # MB
-    disk = number # GB
-    group = string # Ansible inventory group
+    disk   = number # GB
+    group  = string # Ansible inventory group
   }))
   default = {
     mon01 = { cores = 2, memory = 3072, disk = 20, group = "monitoring" }
