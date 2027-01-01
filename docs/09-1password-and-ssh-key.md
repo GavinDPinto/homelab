@@ -5,7 +5,7 @@
 
 ## Why
 
-- **My own 1Password account**, so I can create vaults. Before this, the homelab secrets were in the personal vault of my WATonomous account.
+- **My own 1Password account**, so I can create vaults. Before this, the homelab secrets were in the personal vault of my WATonomous account. The GitHub Student Developer Pack also gave me 2 years of 1Password for free, which helped me decide.
 - **Two vaults**, to separate the credentials used by my CI workflow from the ones only I should use. Giving CI access to only what it needs better protects my other credentials.
 - **A homelab-only SSH key**, separate from the one I use for other servers.
 
