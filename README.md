@@ -39,7 +39,7 @@ My first infrastructure-as-code project. The code is in [terraform/](terraform/)
 - **mon01** runs Prometheus, Grafana, Loki, Alertmanager and pve-exporter in Docker Compose. Grafana is only reachable on my tailnet (`tailscale serve`).
 - **Email alerts** via Gmail: HostDown, DiskAlmostFull, HighMemory, HighCPU, ProxmoxNodeDown. A Watchdog alert pings healthchecks.io, so I also get an email if mon01 itself dies.
 
-Rebuild everything (after the one-time manual setup in docs 05–07):
+Rebuild everything (after the one-time manual setup in docs 05–08):
 
 ```bash
 cd terraform && source .env && terraform apply
@@ -59,6 +59,7 @@ Step-by-step log, decisions and problems hit: [observability-lab/PROGRESS.md](ob
 | [Terraform API token](docs/05-terraform-api-token.md) | Proxmox role, user and API token for Terraform |
 | [Cloud-init template](docs/06-cloud-init-template.md) | Debian 13 template (VM 9000) that Terraform clones, plus the guest-agent cloud-init snippet |
 | [pve-exporter token](docs/07-pve-exporter-token.md) | Read-only Proxmox user and API token for the pve-exporter metrics |
+| [HCP Terraform](docs/08-hcp-terraform.md) | Where the Terraform state is stored, and the token to reach it |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout
@@ -74,11 +75,13 @@ homelab/
 │   ├── 05-terraform-api-token.md
 │   ├── 06-cloud-init-template.md
 │   ├── 07-pve-exporter-token.md
+│   ├── 08-hcp-terraform.md
 │   └── decisions/
 │       ├── 0000-template.md
 │       ├── 0001-used-mini-pc.md
 │       ├── 0002-proxmox.md
-│       └── 0003-tailscale.md
+│       ├── 0003-tailscale.md
+│       └── 0004-hcp-terraform-state.md
 ├── terraform/           VMs + generated Ansible inventory
 ├── ansible/             site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
 ├── observability-lab/
