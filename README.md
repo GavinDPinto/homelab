@@ -34,7 +34,7 @@ Full details: [docs/01-hardware.md](docs/01-hardware.md)
 
 My first infrastructure-as-code project. The code is in [terraform/](terraform/) and [ansible/](ansible/):
 
-- **Terraform** creates 3 Debian 13 VMs on Proxmox: `mon01`, `app01`, `app02`.
+- **Terraform** creates 2 Debian 13 VMs on Proxmox: `mon01` and `svc01`.
 - **Ansible** configures them: my user, key-only SSH, automatic updates, Tailscale, node_exporter and Grafana Alloy on every VM.
 - **mon01** runs Prometheus, Grafana, Loki, Alertmanager and pve-exporter in Docker Compose. Grafana is only reachable on my tailnet (`tailscale serve`).
 - **Email alerts** via Gmail: HostDown, DiskAlmostFull, HighMemory, HighCPU, ProxmoxNodeDown. A Watchdog alert pings healthchecks.io, so I also get an email if mon01 itself dies.
