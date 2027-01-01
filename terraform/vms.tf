@@ -37,7 +37,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
     user_account {
       username = "gavin"
-      keys     = [trimspace(file("~/.ssh/id_ed25519.pub"))]
+      keys     = [trimspace(file("~/.ssh/id_homelab.pub"))]
     }
 
     # Extra cloud-init config on the host: installs + starts qemu-guest-agent
@@ -49,4 +49,10 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 
   stop_on_destroy = true
+
+  lifecycle {
+    prevent_destroy = true
+    # Keys here only matter on first boot; Ansible manages them after that
+    ignore_changes = [initialization[0].user_account]
+  }
 }
