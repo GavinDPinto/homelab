@@ -21,6 +21,7 @@
     user: "{{ base_admin_user }}"
     key: "{{ base_admin_ssh_key }}"
     state: present
+    exclusive: true
 
 - name: Passwordless sudo for admin user
   ansible.builtin.copy:
