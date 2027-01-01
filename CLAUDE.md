@@ -23,7 +23,7 @@ Gavin's first homelab. This repo documents how it's built and holds the infra co
 - Done (2026-11-26): Proxmox VE 9.3-1 installed (ext4 on /dev/nvme0n1, hostname m710q.home.arpa, interface nic0) → no-subscription repo + updates → Tailscale on host (MagicDNS on, key expiry off; reach at https://m710q:8006) → vmbr0 switched to DHCP (backup at /etc/network/interfaces.static-backup). Docs: docs/02–04.
 - To verify after first move: gets an address on the other network, Tailscale works, stale /etc/hosts line causes no issues
 - Housing network: router is owned and controlled by the owner's family, so no third-party network rules apply
-- Tailscale on laptop + phone. SSH over Tailscale works; laptop SSH config has `hl-*` aliases (`ssh hl-root`), Windows and WSL share one ed25519 key
+- Tailscale on laptop + phone. SSH over Tailscale works; laptop SSH config has `hl-*` aliases (`ssh hl-root`), Windows and WSL share one homelab-only ed25519 key (`id_homelab`, docs/09)
 - Done (2026-12-16): observability lab, code now in `terraform/` and `ansible/` (Terraform creates 3 VMs, Ansible configures them, Prometheus/Grafana/Loki/Alertmanager on mon01, email alerts + healthchecks.io dead man's switch), rebuilt from scratch to prove it. Log: observability-lab/PROGRESS.md
 - Next: test on the other network after the first move, first container
 ## Later purchases (not now)
@@ -36,7 +36,7 @@ Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
 ```
 README.md             overview, hardware summary, status, doc index
 docs/01-hardware.md   hardware (owner-written)
-docs/02-08-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state
+docs/02-09-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state, 1Password vaults + SSH key
 docs/decisions/       ADR-style notes, numbered NNNN-title.md (template: 0000)
 terraform/            VMs + generated Ansible inventory
 ansible/              site.yml + roles
