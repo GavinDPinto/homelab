@@ -61,6 +61,7 @@ Step-by-step log, decisions and problems hit: [observability-lab/PROGRESS.md](ob
 | [pve-exporter token](docs/07-pve-exporter-token.md) | Read-only Proxmox user and API token for the pve-exporter metrics |
 | [HCP Terraform](docs/08-hcp-terraform.md) | Where the Terraform state is stored, and the token to reach it |
 | [1Password and SSH key](docs/09-1password-and-ssh-key.md) | Which vault holds which secrets, and the homelab-only SSH key |
+| [Provisioner container](docs/10-provisioner.md) | One image with Terraform, Ansible and the other tools, for CI and my laptop |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout
@@ -78,6 +79,7 @@ homelab/
 │   ├── 07-pve-exporter-token.md
 │   ├── 08-hcp-terraform.md
 │   ├── 09-1password-and-ssh-key.md
+│   ├── 10-provisioner.md
 │   └── decisions/
 │       ├── 0000-template.md
 │       ├── 0001-used-mini-pc.md
@@ -86,6 +88,8 @@ homelab/
 │       └── 0004-hcp-terraform-state.md
 ├── terraform/           VMs + generated Ansible inventory
 ├── ansible/             site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
+├── provisioner/         container image with all the tools
+├── .github/workflows/   builds and publishes the provisioner image
 ├── observability-lab/
 │   └── PROGRESS.md      progress log, decisions, problems hit
 └── .gitignore
