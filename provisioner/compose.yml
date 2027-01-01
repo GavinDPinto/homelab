@@ -1,0 +1,16 @@
+services:
+  provisioner:
+    build: .
+    image: ghcr.io/gavindpinto/homelab-provisioner:latest
+    network_mode: host
+    volumes:
+      - ..:/homelab
+      - ~/.ssh/id_homelab:/home/homelab/.ssh/id_homelab:ro
+      - ~/.ssh/id_homelab.pub:/home/homelab/.ssh/id_homelab.pub:ro
+      - ~/.ssh/config:/home/homelab/.ssh/config:ro
+      - ~/.ssh/known_hosts:/home/homelab/.ssh/known_hosts:ro
+    environment:
+      - PROXMOX_VE_ENDPOINT
+      - PROXMOX_VE_API_TOKEN
+      - TF_TOKEN_app_terraform_io
+      - HOMELAB_VAULT_PASSWORD
