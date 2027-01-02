@@ -62,6 +62,7 @@ Step-by-step log, decisions and problems hit: [observability-lab/PROGRESS.md](ob
 | [HCP Terraform](docs/08-hcp-terraform.md) | Where the Terraform state is stored, and the token to reach it |
 | [1Password and SSH key](docs/09-1password-and-ssh-key.md) | Which vault holds which secrets, and the homelab-only SSH key |
 | [Provisioner container](docs/10-provisioner.md) | One image with Terraform, Ansible and the other tools, for CI and my laptop |
+| [CI access](docs/11-ci-access.md) | What GitHub Actions can reach in the homelab, before and after I approve a run |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout
@@ -80,6 +81,7 @@ homelab/
 │   ├── 08-hcp-terraform.md
 │   ├── 09-1password-and-ssh-key.md
 │   ├── 10-provisioner.md
+│   ├── 11-ci-access.md
 │   └── decisions/
 │       ├── 0000-template.md
 │       ├── 0001-used-mini-pc.md
@@ -88,6 +90,7 @@ homelab/
 │       └── 0004-hcp-terraform-state.md
 ├── terraform/           VMs + generated Ansible inventory
 ├── ansible/             site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
+├── ssh-keys/            public SSH keys allowed on the VMs (mine and CI's)
 ├── provisioner/         container image with all the tools
 ├── .github/workflows/   builds and publishes the provisioner image
 ├── observability-lab/

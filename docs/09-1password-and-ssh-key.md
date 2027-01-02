@@ -1,24 +1,25 @@
 # 09 — 1Password vaults and SSH key
 
 - **Date:** 2027-01-01
-- **Status:** done on my laptop; the CI login (service account) comes later
+- **Status:** done; how CI logs in is in [11 — CI access](11-ci-access.md)
 
 ## Why
 
 - **My own 1Password account**, so I can create vaults. Before this, the homelab secrets were in the personal vault of my WATonomous account. The GitHub Student Developer Pack also gave me 2 years of 1Password for free, which helped me decide.
-- **Two vaults**, to separate the credentials used by my CI workflow from the ones only I should use. Giving CI access to only what it needs better protects my other credentials.
+- **Separate vaults**, to keep the credentials used by my CI workflow apart from the ones only I should use. Giving CI access to only what it needs better protects my other credentials.
 - **A homelab-only SSH key**, separate from the one I use for other servers.
 
 ## 1. Vaults
 
 | Vault | Who reads it | What's in it |
 |---|---|---|
-| **HomelabCI** | me and CI | `homelab-proxmox-terraform-token`, `homelab-ansible-vault` |
-| **HomelabMe** | only me | `homelab-hcp-terraform-token`, `homelab-proxmox-exporter-token`, `homelab-ssh-key`, the server's root password, the `terraform@pve` password, a backup of the old Terraform state file |
+| **HomelabCIPlan** | me and CI, before I approve a run | `homelab-proxmox-plan-token`, `homelab-hcp-ci-plan-token` |
+| **HomelabCI** | me and CI, after I approve a run | `homelab-proxmox-terraform-token`, `homelab-ansible-vault`, `homelab-ci-ssh-key`, `homelab-hcp-ci-token` |
+| **HomelabMe** | only me | `homelab-hcp-terraform-token`, `homelab-proxmox-exporter-token`, `homelab-ssh-key`, CI's service account tokens (`homelab-sa-ci-plan`, `homelab-sa-ci`), the server's root password, the `terraform@pve` password, a backup of the old Terraform state file |
 
-CI will log in with a 1Password **service account** that can only read HomelabCI. Service accounts can't read the built-in Personal vault, so the CI secrets need a vault of their own.
+CI logs in with two 1Password **service accounts**, one per CI vault. Service accounts can't read the built-in Personal vault, so the CI secrets need vaults of their own.
 
-If CI needs something new, it goes in HomelabCI. Everything else goes in HomelabMe.
+If CI needs something new, it goes in HomelabCI, or in HomelabCIPlan if it's needed before I approve. Everything else goes in HomelabMe.
 
 ## 2. Reading secrets
 
@@ -43,7 +44,7 @@ ssh-copy-id -i ~/.ssh/id_homelab.pub hl-root             # allow it on the Proxm
 
 Imported the private key into HomelabMe as an SSH Key item, **homelab-ssh-key**.
 
-The VMs get it from code: cloud-init on first boot ([terraform/vms.tf](../terraform/vms.tf)), then the Ansible `base` role. The role uses `exclusive: true`, so it removes any other key.
+The VMs get it from code: cloud-init on first boot ([terraform/vms.tf](../terraform/vms.tf)), then the Ansible `base` role. The role uses `exclusive: true`, so it removes any key that isn't in [ssh-keys/](../ssh-keys/) (mine and CI's).
 
 **1Password SSH agent** (Windows): added this to `%LOCALAPPDATA%\1Password\config\ssh\agent.toml`, because by default it only offers keys from the built-in vault:
 

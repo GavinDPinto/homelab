@@ -1,7 +1,7 @@
 # 08 — HCP Terraform (remote state)
 
 - **Date:** 2027-01-01
-- **Status:** done on my laptop; GitHub Actions will get its own token later
+- **Status:** done; GitHub Actions has its own tokens, see [11 — CI access](11-ci-access.md)
 
 ## Why
 
