@@ -89,6 +89,9 @@ jobs:
       - name: Ansible dry run
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        # The container can't look up Tailscale names, so give it the addresses
         run: |
           docker run --rm --network host -v "$PWD:/homelab:ro" -e OP_SERVICE_ACCOUNT_TOKEN \
+            --add-host "mon01:$(tailscale ip -4 mon01)" \
+            --add-host "svc01:$(tailscale ip -4 svc01)" \
             "$IMAGE" ci/dry-run.sh 2>&1 | ci/hide-private.sh
