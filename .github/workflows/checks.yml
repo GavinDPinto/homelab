@@ -1,0 +1,94 @@
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/gavindpinto/homelab-provisioner:latest
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      terraform: ${{ steps.changed.outputs.terraform }}
+      ansible: ${{ steps.changed.outputs.ansible }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: docker run --rm -v "$PWD:/homelab:ro" "$IMAGE" ci/lint.sh
+      - name: See what this PR changes
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY")
+          for part in terraform ansible; do
+            if grep -qE "^($part|ssh-keys|ci|\.github)/" <<< "$files"; then
+              echo "$part=true" | tee -a "$GITHUB_OUTPUT"
+            fi
+          done
+
+  plan:
+    needs: lint
+    if: needs.lint.outputs.terraform == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_PLAN_CLIENT_ID }}
+          audience: ${{ secrets.TS_PLAN_AUDIENCE }}
+          tags: tag:ci-plan
+          ping: m710q
+      - name: Terraform plan
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_PLAN_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          docker run --rm --network host -v "$PWD:/homelab:ro" -e OP_SERVICE_ACCOUNT_TOKEN \
+            "$IMAGE" ci/plan.sh 2>&1 | ci/hide-private.sh
+
+  dry-run:
+    needs: [lint, plan]
+    if: >-
+      !cancelled() && needs.lint.result == 'success' && needs.plan.result != 'failure' &&
+      needs.lint.outputs.ansible == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: mon01,svc01
+      - name: Ansible dry run
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          docker run --rm --network host -v "$PWD:/homelab:ro" -e OP_SERVICE_ACCOUNT_TOKEN \
+            "$IMAGE" ci/dry-run.sh 2>&1 | ci/hide-private.sh
