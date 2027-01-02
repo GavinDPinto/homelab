@@ -5,8 +5,8 @@
 
 ## Why
 
-- **GitHub's own runners, not one on the homelab.** This is a public repo, so a runner on the homelab could expose it to random people who make PRs and trigger workflows.
-- **Two levels of access.** Before I approve a run, CI can only look at the Proxmox host. Anything inside the VMs comes after I approve. Checks before approval run code nobody has reviewed yet, so their credentials should do as little damage as possible if that code is bad.
+- **GitHub's own runners, not one on the homelab.** This is a public repo, so a runner on the homelab could expose it to random people who make PRs and trigger workflows. GitHub's runners are also a fresh machine for each job, thrown away afterwards, so nothing bad can stay behind and affect later jobs.
+- **Two levels of access.** Before I approve a run, CI can only look at the Proxmox host. Anything inside the VMs comes after I approve. Checks before approval run code nobody has reviewed yet, so their credentials should do as little damage as possible if that code is bad. Each level has its own tokens, so if one leaks I can revoke it without breaking the other.
 - **Straight to the VMs over Tailscale.** Going through the Proxmox host would need a new user, SSH setup, etc., which is more complicated. With Tailscale I can limit what CI can do using tags. It's also safer: root on the host controls every VM, so CI has no login there.
 - **No stored Tailscale key.** A stored key could leak and would need renewing. Instead, GitHub proves who it is on each run.
 
