@@ -1,0 +1,5 @@
+# "moderate" checks for mistakes and style, without the strictest rules
+profile: moderate
+skip_list:
+  - var-naming[no-role-prefix] # version variables are named after their app
+  - yaml[line-length] # long package repository URLs

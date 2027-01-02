@@ -117,7 +117,7 @@
     mode: "0600"
   no_log: true
 
-- name: pve-exporter secrets file (Proxmox API token)
+- name: Write the pve-exporter secrets file (Proxmox API token)
   ansible.builtin.template:
     src: pve-exporter.env.j2
     dest: "{{ monitoring_dir }}/pve-exporter/pve-exporter.env"
