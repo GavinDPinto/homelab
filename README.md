@@ -64,6 +64,7 @@ Step-by-step log, decisions and problems hit: [observability-lab/PROGRESS.md](ob
 | [1Password and SSH key](docs/09-1password-and-ssh-key.md) | Which vault holds which secrets, and the homelab-only SSH key |
 | [Provisioner container](docs/10-provisioner.md) | One image with Terraform, Ansible and the other tools, for CI and my laptop |
 | [CI access](docs/11-ci-access.md) | What GitHub Actions can reach in the homelab, before and after I approve a run |
+| [PR checks](docs/12-pr-checks.md) | What runs on every pull request, approving the Ansible dry run, and how `main` is protected |
 | [Decisions](docs/decisions/) | Short notes on *why* I chose things ([template](docs/decisions/0000-template.md)) |
 
 ## Repo layout
@@ -83,17 +84,19 @@ homelab/
 │   ├── 09-1password-and-ssh-key.md
 │   ├── 10-provisioner.md
 │   ├── 11-ci-access.md
+│   ├── 12-pr-checks.md
 │   └── decisions/
 │       ├── 0000-template.md
 │       ├── 0001-used-mini-pc.md
 │       ├── 0002-proxmox.md
 │       ├── 0003-tailscale.md
 │       └── 0004-hcp-terraform-state.md
-├── terraform/           VMs + generated Ansible inventory
+├── terraform/           VMs + the Ansible inventory for my laptop
 ├── ansible/             site.yml + roles (base, tailscale, node_exporter, docker, monitoring, alloy)
 ├── ssh-keys/            public SSH keys allowed on the VMs (mine and CI's)
 ├── provisioner/         container image with all the tools
-├── .github/workflows/   builds and publishes the provisioner image
+├── ci/                  scripts for the PR checks
+├── .github/workflows/   PR checks, and publishing the provisioner image
 ├── observability-lab/
 │   └── PROGRESS.md      progress log, decisions, problems hit
 └── .gitignore
