@@ -36,10 +36,11 @@ Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
 ```
 README.md             overview, hardware summary, status, doc index
 docs/01-hardware.md   hardware (owner-written)
-docs/02-10-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state, 1Password vaults + SSH key, provisioner container
+docs/02-11-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state, 1Password vaults + SSH key, provisioner container, CI access
 docs/decisions/       ADR-style notes, numbered NNNN-title.md (template: 0000)
 terraform/            VMs + generated Ansible inventory
 ansible/              site.yml + roles
+ssh-keys/             public SSH keys allowed on the VMs (owner's and CI's)
 provisioner/          container image with Terraform, Ansible, ansible-lint and op (used by CI and the owner)
 .github/workflows/    builds and publishes the provisioner image
 observability-lab/    history of the monitoring lab (own CLAUDE.md, PROGRESS.md)
