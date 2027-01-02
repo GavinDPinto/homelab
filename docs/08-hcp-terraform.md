@@ -75,7 +75,7 @@ Afterwards, deleted the leftover local `terraform.tfstate` and `terraform.tfstat
 No changes. Your infrastructure matches the configuration.
 ```
 
-To test the lock, left this waiting at its prompt in one terminal (it would only recreate the Ansible inventory file):
+To test the lock, left this waiting at its prompt in one terminal (it would only recreate the Ansible inventory file, which Terraform [no longer manages](12-pr-checks.md#inventory-for-my-laptop)):
 
 ```bash
 terraform apply -replace='local_file.ansible_inventory'
@@ -83,7 +83,7 @@ terraform apply -replace='local_file.ansible_inventory'
 
 `terraform plan` in a second terminal was blocked by the state lock. Answered `no` to the first one.
 
-- [ ] Test the lock from GitHub Actions
+- [x] Test the lock from GitHub Actions: [12 — PR checks](12-pr-checks.md#check)
 
 ## Problems hit and how I fixed them
 

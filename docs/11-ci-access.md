@@ -1,7 +1,7 @@
 # 11 — CI access to the homelab
 
 - **Date:** 2027-01-01
-- **Status:** access works; the real workflows come next
+- **Status:** done; used by the [PR checks](12-pr-checks.md)
 
 ## Why
 
@@ -167,7 +167,8 @@ What a real GitHub runner could reach, from a [throwaway test PR](https://github
 | SSH on `m710q` | blocked | blocked |
 | Grafana (`mon01:443`) | not tested | blocked |
 
-- [ ] 1Password and HCP Terraform tokens used from a real workflow
+- [x] Both 1Password service accounts and the `ci-plan` HCP Terraform token used from a real workflow: [12 — PR checks](12-pr-checks.md)
+- [ ] The `ci` HCP Terraform token used from a real workflow (needed for `terraform apply`)
 
 ## Problems hit and how I fixed them
 

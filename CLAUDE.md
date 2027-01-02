@@ -25,6 +25,7 @@ Gavin's first homelab. This repo documents how it's built and holds the infra co
 - Housing network: router is owned and controlled by the owner's family, so no third-party network rules apply
 - Tailscale on laptop + phone. SSH over Tailscale works; laptop SSH config has `hl-*` aliases (`ssh hl-root`), Windows and WSL share one homelab-only ed25519 key (`id_homelab`, docs/09)
 - Done (2026-12-16): observability lab, code now in `terraform/` and `ansible/` (Terraform creates 3 VMs, Ansible configures them, Prometheus/Grafana/Loki/Alertmanager on mon01, email alerts + healthchecks.io dead man's switch), rebuilt from scratch to prove it. Log: observability-lab/PROGRESS.md
+- Done (2027-01-02): PR checks (docs/12). `main` is protected: every change needs a PR with `lint`, `plan` and `dry-run` passing (skipped counts as passed)
 - Next: test on the other network after the first move, first container
 ## Later purchases (not now)
 Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
@@ -36,13 +37,14 @@ Note: RAM/SSD/HDD prices are elevated in 2026 due to the memory shortage.
 ```
 README.md             overview, hardware summary, status, doc index
 docs/01-hardware.md   hardware (owner-written)
-docs/02-11-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state, 1Password vaults + SSH key, provisioner container, CI access
+docs/02-12-*.md       proxmox install, networking (DHCP), tailscale, terraform API token, cloud-init template, pve-exporter token, HCP Terraform state, 1Password vaults + SSH key, provisioner container, CI access, PR checks
 docs/decisions/       ADR-style notes, numbered NNNN-title.md (template: 0000)
-terraform/            VMs + generated Ansible inventory
+terraform/            VMs + the laptop's Ansible inventory (sensitive output)
 ansible/              site.yml + roles
 ssh-keys/             public SSH keys allowed on the VMs (owner's and CI's)
 provisioner/          container image with Terraform, Ansible, ansible-lint and op (used by CI and the owner)
-.github/workflows/    builds and publishes the provisioner image
+ci/                   scripts for the PR checks (lint, plan, dry-run, hide-private)
+.github/workflows/    PR checks, and publishing the provisioner image
 observability-lab/    history of the monitoring lab (own CLAUDE.md, PROGRESS.md)
 .gitignore         blocks secrets, ISOs/images, tfstate, OS junk
 ```
