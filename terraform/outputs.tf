@@ -8,5 +8,6 @@ locals {
 
 output "vm_ips" {
   description = "Each VM's current LAN IP (DHCP, read from the guest agent)"
+  sensitive   = true # hides the IPs in plans, which are public in CI
   value       = local.vm_ips
 }
