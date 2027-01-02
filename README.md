@@ -43,6 +43,7 @@ Rebuild everything (after the one-time manual setup in docs 05–09):
 
 ```bash
 cd terraform && source .env && terraform apply
+terraform output -raw ansible_inventory > ../ansible/inventory.ini
 cd ../ansible && ansible-playbook site.yml
 ```
 
